@@ -1,0 +1,580 @@
+// Demirezen Gym — veri modeli.
+// İlk taslak orkestratörden; sahibi Backend ajanıdır. Değişiklik yalnızca migration ile (pnpm prisma migrate dev).
+// Saklama UTC; gösterim Europe/Istanbul.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ───────────── Yönetim paneli kimlik doğrulama (Yaren Yılmaz kalıbı: oturum + TOTP 2FA) ─────────────
+
+enum AdminRole {
+  OWNER // her şey + kullanıcı yönetimi + ayarlar
+  STAFF // üyeler, adaylar, dersler, içerik; ayarlar ve personel yönetimi hariç
+}
+
+model AdminUser {
+  id               String         @id @default(cuid())
+  email            String         @unique
+  name             String
+  role             AdminRole      @default(STAFF)
+  passwordHash     String
+  failedLoginCount Int            @default(0)
+  lockedUntil      DateTime?
+  lastLoginAt      DateTime?
+  totpSecretEnc    String?
+  totpEnabledAt    DateTime?
+  totpLastUsedStep Int?
+  isActive         Boolean        @default(true)
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  sessions         AdminSession[]
+  recoveryCodes    RecoveryCode[]
+  pendingLogins    PendingLogin[]
+  auditLogs        AuditLog[]
+}
+
+model RecoveryCode {
+  id        String    @id @default(cuid())
+  userId    String
+  user      AdminUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+  codeHash  String    @unique
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+}
+
+model PendingLogin {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  userId    String
+  user      AdminUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+  nextPath  String?
+  attempts  Int       @default(0)
+  expiresAt DateTime
+  createdAt DateTime  @default(now())
+
+  @@index([expiresAt])
+}
+
+model AdminSession {
+  id         String    @id @default(cuid())
+  tokenHash  String    @unique
+  userId     String
+  user       AdminUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt  DateTime
+  createdAt  DateTime  @default(now())
+  lastSeenAt DateTime  @default(now())
+  userAgent  String?
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+/// Panelde yapılan önemli işlemler (üye silme, ayar değişikliği, rol değişikliği…)
+model AuditLog {
+  id         String     @id @default(cuid())
+  actorId    String?
+  actor      AdminUser? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  action     String // ör. "member.create", "settings.update"
+  targetType String?
+  targetId   String?
+  meta       Json?
+  createdAt  DateTime   @default(now())
+
+  @@index([createdAt])
+}
+
+// ───────────── Üyeler (üye portalı) ─────────────
+
+enum MemberStatus {
+  INVITED // salon oluşturdu, üye henüz şifre belirlemedi
+  ACTIVE
+  FROZEN // üyelik donduruldu
+  EXPIRED
+  DISABLED // giriş kapalı
+}
+
+model Member {
+  id               String              @id @default(cuid())
+  firstName        String
+  lastName         String
+  phone            String              @unique // E.164 normalize: +905xxxxxxxxx — giriş kimliği
+  email            String?             @unique
+  birthDate        DateTime?           @db.Date
+  gender           Gender?
+  status           MemberStatus        @default(INVITED)
+  passwordHash     String?
+  failedLoginCount Int                 @default(0)
+  lockedUntil      DateTime?
+  lastLoginAt      DateTime?
+  /// Arkadaşını getir kodu: 6-8 karakter, büyük harf + rakam, karışabilen karakterler (0/O, 1/I) yok
+  referralCode     String              @unique
+  /// Bu üyeyi kim getirdi (referans ile geldiyse)
+  referredById     String?
+  referredBy       Member?             @relation("Referrals", fields: [referredById], references: [id], onDelete: SetNull)
+  referrals        Member[]            @relation("Referrals")
+  trainerId        String?
+  trainer          Trainer?            @relation(fields: [trainerId], references: [id], onDelete: SetNull)
+  notes            String? // personelin iç notu — üyeye GÖSTERİLMEZ
+  kvkkConsentAt    DateTime?
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+  memberships      Membership[]
+  sessions         MemberSession[]
+  tokens           MemberToken[]
+  progressEntries  ProgressEntry[]
+  bookings         ClassBooking[]
+  referralRewards  ReferralReward[]    @relation("RewardReferrer")
+  sourceLead       Lead?               @relation("LeadConvertedMember")
+  goals            String? // üyenin kendi hedef notu
+
+  @@index([status])
+  @@index([lastName, firstName])
+}
+
+enum Gender {
+  FEMALE
+  MALE
+  OTHER
+}
+
+model Membership {
+  id        String     @id @default(cuid())
+  memberId  String
+  member    Member     @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  planId    String?
+  plan      Plan?      @relation(fields: [planId], references: [id], onDelete: SetNull)
+  planName  String // plan silinse/değişse de geçmiş doğru kalsın diye kopya
+  startsOn  DateTime   @db.Date
+  endsOn    DateTime   @db.Date
+  /// Kuruş cinsinden ödenen tutar (salonda ödenir; bilgi amaçlı)
+  priceKurus Int?
+  frozenDays Int       @default(0)
+  note      String?
+  createdAt DateTime   @default(now())
+
+  @@index([memberId, endsOn])
+}
+
+model MemberSession {
+  id         String   @id @default(cuid())
+  tokenHash  String   @unique
+  memberId   String
+  member     Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  lastSeenAt DateTime @default(now())
+  userAgent  String?
+
+  @@index([memberId])
+  @@index([expiresAt])
+}
+
+enum MemberTokenPurpose {
+  INVITE // ilk şifre belirleme (davet linki) — 7 gün
+  PASSWORD_RESET // 1 saat
+}
+
+/// Tek kullanımlık link token'ı; yalnızca SHA-256 özeti saklanır.
+model MemberToken {
+  id        String             @id @default(cuid())
+  memberId  String
+  member    Member             @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  purpose   MemberTokenPurpose
+  tokenHash String             @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime           @default(now())
+
+  @@index([memberId])
+}
+
+/// Üyenin ilerleme kaydı (kilo, ölçüler, isteğe bağlı fotoğraf). Fotoğraflar ÖZEL medyadır.
+model ProgressEntry {
+  id           String   @id @default(cuid())
+  memberId     String
+  member       Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  recordedOn   DateTime @db.Date
+  weightKg     Decimal? @db.Decimal(5, 2)
+  bodyFatPct   Decimal? @db.Decimal(4, 1)
+  muscleKg     Decimal? @db.Decimal(5, 2)
+  chestCm      Decimal? @db.Decimal(5, 1)
+  waistCm      Decimal? @db.Decimal(5, 1)
+  hipCm        Decimal? @db.Decimal(5, 1)
+  armCm        Decimal? @db.Decimal(4, 1)
+  thighCm      Decimal? @db.Decimal(5, 1)
+  note         String?
+  photoId      String?
+  photo        PrivateMedia? @relation(fields: [photoId], references: [id], onDelete: SetNull)
+  createdByAdmin Boolean @default(false) // eğitmen/personel tarafından mı girildi
+  createdAt    DateTime @default(now())
+
+  @@index([memberId, recordedOn])
+}
+
+// ───────────── Dersler ve rezervasyon ─────────────
+
+model ClassType {
+  id          String         @id @default(cuid())
+  slug        String         @unique
+  name        String // ör. "Reformer Pilates", "Crossfit"
+  description String?
+  color       String? // takvimde rozet rengi — yalnızca token adlarından: "red" | "white" | "ink"
+  durationMin Int            @default(50)
+  capacity    Int            @default(10)
+  isActive    Boolean        @default(true)
+  sortOrder   Int            @default(0)
+  sessions    ClassSession[]
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+}
+
+enum ClassSessionStatus {
+  SCHEDULED
+  CANCELLED
+}
+
+model ClassSession {
+  id          String             @id @default(cuid())
+  classTypeId String
+  classType   ClassType          @relation(fields: [classTypeId], references: [id], onDelete: Cascade)
+  trainerId   String?
+  trainer     Trainer?           @relation(fields: [trainerId], references: [id], onDelete: SetNull)
+  startsAt    DateTime
+  endsAt      DateTime
+  capacity    Int
+  status      ClassSessionStatus @default(SCHEDULED)
+  /// Haftalık tekrar ile oluşturulduysa aynı seriyi gruplamak için
+  seriesId    String?
+  bookings    ClassBooking[]
+  createdAt   DateTime           @default(now())
+
+  @@index([startsAt])
+  @@index([seriesId])
+}
+
+enum BookingStatus {
+  BOOKED
+  CANCELLED
+  ATTENDED
+  NO_SHOW
+}
+
+model ClassBooking {
+  id          String        @id @default(cuid())
+  sessionId   String
+  session     ClassSession  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  memberId    String
+  member      Member        @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  status      BookingStatus @default(BOOKED)
+  createdAt   DateTime      @default(now())
+  cancelledAt DateTime?
+
+  @@unique([sessionId, memberId])
+  @@index([memberId])
+}
+
+// ───────────── Müşteri adayları (CRM) ─────────────
+
+enum LeadSource {
+  TRIAL // ücretsiz deneme günü formu
+  QUIZ // "Sana uygun program" testi
+  CALCULATOR // hesaplayıcı sonucu gönder
+  REFERRAL // /davet/[kod] üzerinden
+  CONTACT // iletişim formu
+  PLAN // paket sayfasından "Bu paketi istiyorum"
+}
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  TRIAL_BOOKED
+  TRIAL_DONE
+  CONVERTED // üye oldu
+  LOST
+}
+
+model Lead {
+  id                String     @id @default(cuid())
+  fullName          String
+  phone             String
+  email             String?
+  source            LeadSource
+  status            LeadStatus @default(NEW)
+  message           String?
+  /// Test cevapları / hesaplayıcı girdileri ve sonucu / ilgilenilen paket — yapılandırılmış özet
+  payload           Json?
+  preferredDate     DateTime?  @db.Date // deneme günü tercihi
+  preferredTimeSlot String? // "MORNING" | "AFTERNOON" | "EVENING"
+  interestedPlanId  String?
+  interestedPlan    Plan?      @relation(fields: [interestedPlanId], references: [id], onDelete: SetNull)
+  referrerId        String? // davet eden üye (Member.id) — ilişki ReferralReward üzerinden de izlenir
+  referralCode      String? // formdan gelen ham kod (geçersiz olsa bile kayıt)
+  kvkkConsentAt     DateTime
+  marketingConsent  Boolean    @default(false) // ayrı, isteğe bağlı ticari ileti onayı (İYS)
+  ipHash            String?
+  staffNote         String?
+  convertedMemberId String?    @unique
+  convertedMember   Member?    @relation("LeadConvertedMember", fields: [convertedMemberId], references: [id], onDelete: SetNull)
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
+  referralReward    ReferralReward?
+
+  @@index([status, createdAt])
+  @@index([source])
+  @@index([phone])
+}
+
+enum RewardStatus {
+  PENDING // davet edilen aday geldi, henüz üye olmadı
+  EARNED // aday üye oldu → ödül hak edildi
+  GIVEN // ödül verildi (personel işaretler)
+  VOID
+}
+
+model ReferralReward {
+  id         String       @id @default(cuid())
+  referrerId String
+  referrer   Member       @relation("RewardReferrer", fields: [referrerId], references: [id], onDelete: Cascade)
+  leadId     String       @unique
+  lead       Lead         @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  status     RewardStatus @default(PENDING)
+  rewardText String? // ör. "1 ay ücretsiz" — SiteSettings.referralRewardText'ten kopyalanır
+  givenAt    DateTime?
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+
+  @@index([referrerId, status])
+}
+
+// ───────────── İçerik (panelden yönetilir) ─────────────
+
+/// Tekil satır (id = "singleton"). Hero metinleri, istatistikler, iletişim, saatler, sosyal medya, referans ödülü.
+model SiteSettings {
+  id                 String   @id @default("singleton")
+  heroTitle          String   @default("DEMİREZEN")
+  heroSubtitle       String   @default("Atakum'un gerçek gelişim salonu")
+  heroImageId        String? // dekupe sporcu görseli (şeffaf PNG/WebP önerilir)
+  heroVideoId        String? // isteğe bağlı arka plan videosu
+  /// [{ value: "1.4K+", label: "Aktif üye" }, …] — en fazla 4
+  heroStats          Json     @default("[]")
+  aboutTitle         String?
+  aboutBody          String? // markdown
+  aboutVideoId       String?
+  phone              String?
+  whatsapp           String? // E.164
+  email              String?
+  address            String   @default("Körfez, Çilingiroğlu Cd. No:12/A, 55270 Atakum/Samsun")
+  mapEmbedUrl        String? // yalnızca https://www.google.com/maps/embed?… kabul edilir
+  /// [{ days: "Pzt–Cum", open: "06:00", close: "23:00" }, …]
+  openingHours       Json     @default("[]")
+  instagramUrl       String?  @default("https://www.instagram.com/demirezengym/")
+  youtubeUrl         String?
+  tiktokUrl          String?
+  referralEnabled    Boolean  @default(true)
+  referralRewardText String   @default("Arkadaşın üye olursa sana 1 ay ücretsiz")
+  referralFriendText String   @default("Davetle gelene ücretsiz deneme günü + kayıtta indirim")
+  seoDescription     String?
+  updatedAt          DateTime @updatedAt
+}
+
+model Service {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String // Fitness, Vücut Geliştirme, Reformer Pilates, Müsabaka Hazırlığı, Fizyoterapi, Sporcu Beslenmesi, Crossfit
+  summary     String
+  body        String // markdown
+  icon        String? // lucide ikon adı yerine sabit küçük set: "dumbbell" | "trophy" | "pilates" | "heart" | "apple" | "flame" | "activity"
+  coverId     String?
+  cover       Media?   @relation("ServiceCover", fields: [coverId], references: [id], onDelete: SetNull)
+  isPublished Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  /// Program testinde eşleşme için etiketler: ["fat_loss","muscle","strength","mobility","competition","rehab","nutrition","conditioning"]
+  tags        String[] @default([])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Trainer {
+  id          String         @id @default(cuid())
+  slug        String         @unique
+  name        String
+  title       String // ör. "Baş Antrenör", "Reformer Pilates Eğitmeni"
+  bio         String? // markdown
+  photoId     String?
+  photo       Media?         @relation("TrainerPhoto", fields: [photoId], references: [id], onDelete: SetNull)
+  specialties String[]       @default([]) // Service.tags ile aynı sözlük
+  certificates String[]      @default([])
+  instagramUrl String?
+  isPublished Boolean        @default(true)
+  sortOrder   Int            @default(0)
+  members     Member[]
+  sessions    ClassSession[]
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+}
+
+enum PlanPeriod {
+  MONTHLY
+  QUARTERLY
+  SEMIANNUAL
+  ANNUAL
+  SESSION_PACK // ör. 8 ders reformer paketi
+}
+
+model Plan {
+  id           String        @id @default(cuid())
+  slug         String        @unique
+  name         String
+  period       PlanPeriod
+  durationDays Int // üyelik süresi hesaplama için
+  priceKurus   Int? // null → "Fiyat için arayın"
+  oldPriceKurus Int? // üstü çizili fiyat (kampanya)
+  features     String[]      @default([])
+  isFeatured   Boolean       @default(false) // "En popüler" rozeti
+  isPublished  Boolean       @default(true)
+  sortOrder    Int           @default(0)
+  tags         String[]      @default([]) // program testi eşleşmesi
+  memberships  Membership[]
+  leads        Lead[]
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+}
+
+model Post {
+  id          String    @id @default(cuid())
+  slug        String    @unique
+  title       String
+  excerpt     String
+  body        String // markdown; görsel/video gömme: ![alt](/media/…) ve özel kısa kod ::video[mediaId]
+  coverId     String?
+  cover       Media?    @relation("PostCover", fields: [coverId], references: [id], onDelete: SetNull)
+  category    String? // "Antrenman" | "Beslenme" | "Salon Haberleri" | …
+  authorName  String    @default("Demirezen Gym")
+  isPublished Boolean   @default(false)
+  publishedAt DateTime?
+  seoTitle    String?
+  seoDescription String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([isPublished, publishedAt])
+}
+
+/// Dönüşüm hikâyesi (önce/sonra). Üyenin açık rızası olmadan yayınlanmaz.
+model Transformation {
+  id           String   @id @default(cuid())
+  displayName  String // ör. "Mert K." — tam ad zorunlu değil
+  headline     String // ör. "16 haftada -14 kg"
+  story        String? // markdown, kısa
+  durationWeeks Int?
+  beforeId     String
+  before       Media    @relation("TransformationBefore", fields: [beforeId], references: [id], onDelete: Restrict)
+  afterId      String
+  after        Media    @relation("TransformationAfter", fields: [afterId], references: [id], onDelete: Restrict)
+  tags         String[] @default([])
+  consentConfirmed Boolean @default(false) // panelde işaretlenmeden yayınlanamaz
+  isPublished  Boolean  @default(false)
+  sortOrder    Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Testimonial {
+  id          String   @id @default(cuid())
+  name        String
+  role        String? // ör. "3 yıldır üye"
+  content     String
+  rating      Int? // 1-5
+  isPublished Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+}
+
+model Faq {
+  id          String   @id @default(cuid())
+  question    String
+  answer      String // markdown
+  isPublished Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+}
+
+/// Galeri öğesi (salon fotoğrafları / videolar)
+model GalleryItem {
+  id          String   @id @default(cuid())
+  mediaId     String
+  media       Media    @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+  caption     String?
+  category    String? // "Salon" | "Antrenman" | "Etkinlik"
+  isPublished Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+}
+
+// ───────────── Medya ─────────────
+
+enum MediaKind {
+  IMAGE
+  VIDEO
+}
+
+/// HERKESE AÇIK medya (/media/<storageKey>). Görseller sharp ile WebP'ye dönüştürülür + EXIF silinir.
+model Media {
+  id          String    @id @default(cuid())
+  kind        MediaKind
+  storageKey  String    @unique // ör. "2026/11/ck..._1600.webp" — yol geçişi yok, üretilen ad
+  originalName String
+  mimeType    String
+  sizeBytes   Int
+  width       Int?
+  height      Int?
+  durationSec Int?
+  posterId    String? // video için kapak görseli (Media IMAGE)
+  /// Görsel varyantları: { "640": "key", "1280": "key", "1920": "key" }
+  variants    Json?
+  alt         String    @default("")
+  uploadedById String?
+  createdAt   DateTime  @default(now())
+
+  serviceCovers   Service[]        @relation("ServiceCover")
+  trainerPhotos   Trainer[]        @relation("TrainerPhoto")
+  postCovers      Post[]           @relation("PostCover")
+  beforeOf        Transformation[] @relation("TransformationBefore")
+  afterOf         Transformation[] @relation("TransformationAfter")
+  galleryItems    GalleryItem[]
+
+  @@index([kind, createdAt])
+}
+
+/// ÖZEL medya (üye ilerleme fotoğrafları). Asla /media altından servis edilmez;
+/// yalnızca sahibi üye ve yetkili personel, yetki kontrollü route üzerinden görür.
+model PrivateMedia {
+  id         String          @id @default(cuid())
+  storageKey String          @unique
+  mimeType   String
+  sizeBytes  Int
+  ownerMemberId String
+  createdAt  DateTime        @default(now())
+  progress   ProgressEntry[]
+
+  @@index([ownerMemberId])
+}
+
+// ───────────── Güvenlik altyapısı ─────────────
+
+/// DB tabanlı hız sınırı (tek sunucu, Redis yok).
+model RateLimit {
+  key       String   @id
+  count     Int
+  resetAt   DateTime
+
+  @@index([resetAt])
+}

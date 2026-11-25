@@ -1,0 +1,106 @@
+/*
+ * Frontend'e ait ek stiller (globals.css orkestratörde). Yalnızca mevcut token'lar (var(--color-*)) kullanılır.
+ * Orkestratöre öneri: bu dosyadaki keyframe'ler ileride globals.css'e taşınabilir.
+ */
+
+/* Form kontrolleri için tema değişkenleri — varsayılan KOYU zemin */
+:root {
+  --field-bg: var(--color-ink-900);
+  --field-border: var(--color-ink-700);
+  --field-border-hover: rgb(255 255 255 / 0.28);
+  --field-fg: #fff;
+  --field-soft: var(--color-ink-200);
+  --field-muted: var(--color-ink-400);
+  --field-error: var(--color-red-300);
+  --alert-ok-bg: rgb(224 30 34 / 0.08);
+  --alert-ok-border: rgb(224 30 34 / 0.35);
+}
+
+/* Açık bölümler: ink-50 zemin + ink-900 metin */
+.surface-light {
+  --field-bg: #fff;
+  --field-border: var(--color-ink-200);
+  --field-border-hover: var(--color-ink-500);
+  --field-fg: var(--color-ink-900);
+  --field-soft: var(--color-ink-700, #26262a);
+  --field-muted: var(--color-ink-500);
+  --field-error: var(--color-red-700);
+  --alert-ok-bg: var(--color-red-50);
+  --alert-ok-border: var(--color-red-200);
+}
+
+@keyframes dg-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes dg-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes dg-marquee {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+@keyframes dg-hero-in {
+  from {
+    opacity: 0;
+    transform: translateY(6%) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.dg-rise {
+  animation: dg-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+
+.dg-marquee-track {
+  animation: dg-marquee var(--marquee-duration, 40s) linear infinite;
+}
+.dg-marquee:hover .dg-marquee-track,
+.dg-marquee:focus-within .dg-marquee-track {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dg-marquee-track {
+    animation: none !important;
+    transform: none !important;
+  }
+  .dg-rise {
+    animation: none !important;
+  }
+}
+
+/* Native dialog açılırken kaydırma çubuğu kaymasın */
+dialog::backdrop {
+  background: rgb(7 7 7 / 0.75);
+}
+
+/* Açık bölüm içinde açılan koyu yüzeyler (modal vb.) için değişkenleri geri al */
+.surface-dark {
+  --field-bg: var(--color-ink-950);
+  --field-border: var(--color-ink-700);
+  --field-border-hover: rgb(255 255 255 / 0.28);
+  --field-fg: #fff;
+  --field-soft: var(--color-ink-200);
+  --field-muted: var(--color-ink-400);
+  --field-error: var(--color-red-300);
+  --alert-ok-bg: rgb(224 30 34 / 0.08);
+  --alert-ok-border: rgb(224 30 34 / 0.35);
+}

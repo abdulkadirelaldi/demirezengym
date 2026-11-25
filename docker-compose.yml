@@ -1,0 +1,97 @@
+# Demirezen Gym — YEREL / tek sunucu yığını: app (Next.js) + db (PostgreSQL 16) + migrate/retention araçları.
+# Ortak VPS (önünde nginx) için: deploy/sunucu/docker-compose.yml. Kurulum adımları: deploy/README.md
+name: demirezengym
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-demirezen}
+      POSTGRES_USER: ${POSTGRES_USER:-demirezen}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD tanımlanmalı}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    # Yalnızca loopback: `docker compose build` sırasında (network: host) derlemenin DB'ye erişmesi için.
+    ports:
+      - "127.0.0.1:${DB_HOST_PORT:-5434}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # Tek seferlik araç: migration + seed  (docker compose run --rm migrate …)
+  migrate:
+    build:
+      context: .
+      target: migrator
+    image: demirezengym-tools:latest
+    profiles: ["tools"]
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-demirezen}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-demirezen}?schema=public
+      ADMIN_SEED_EMAIL: ${ADMIN_SEED_EMAIL:-}
+      ADMIN_SEED_PASSWORD: ${ADMIN_SEED_PASSWORD:-}
+      # Üretimde demo üye oluşturulmaz (seed NODE_ENV=production'da atlar)
+      NODE_ENV: ${SEED_NODE_ENV:-production}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  app:
+    build:
+      context: .
+      target: runner
+      network: host
+      args:
+        APP_URL: ${APP_URL:-http://localhost:3520}
+      secrets:
+        - database_url
+    image: demirezengym-uygulama:latest
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://${POSTGRES_USER:-demirezen}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-demirezen}?schema=public
+      APP_URL: ${APP_URL:-http://localhost:3520}
+      IP_HASH_SALT: ${IP_HASH_SALT:?IP_HASH_SALT tanımlanmalı}
+      TOTP_ENC_KEY: ${TOTP_ENC_KEY:?TOTP_ENC_KEY tanımlanmalı}
+      UPLOAD_DIR: /app/uploads
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      EMAIL_FROM: ${EMAIL_FROM:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_SECURE: ${SMTP_SECURE:-}
+    volumes:
+      # Kalıcı yüklemeler; dizin sahibi uid 1001 olmalı: sudo chown -R 1001:1001 ./uploads
+      - ./uploads:/app/uploads
+    ports:
+      - "127.0.0.1:3520:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # KVKK saklama: günde bir kez (uygulama imajındaki tek dosyalık betik; ek imaj gerekmez)
+  retention:
+    image: demirezengym-uygulama:latest
+    restart: unless-stopped
+    entrypoint: ["sh", "-c"]
+    command:
+      - 'sleep 300; while true; do node retention.mjs || echo "[saklama] başarısız, yarın tekrar denenecek"; sleep 86400; done'
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-demirezen}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-demirezen}?schema=public
+      UPLOAD_DIR: /app/uploads
+    volumes:
+      - ./uploads:/app/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+    mem_limit: 128m
+
+secrets:
+  database_url:
+    environment: BUILD_DATABASE_URL
+
+volumes:
+  pgdata:

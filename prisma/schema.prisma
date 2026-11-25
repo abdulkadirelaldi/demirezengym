@@ -157,6 +157,9 @@ model Membership {
   /// Kuruş cinsinden ödenen tutar (salonda ödenir; bilgi amaçlı)
   priceKurus Int?
   frozenDays Int       @default(0)
+  /// Aktif/son dondurma aralığı [frozenFrom, frozenUntil) — bu aralıkta üyelik FROZEN sayılır, rezervasyon yapılamaz
+  frozenFrom  DateTime? @db.Date
+  frozenUntil DateTime? @db.Date
   note      String?
   createdAt DateTime   @default(now())
 

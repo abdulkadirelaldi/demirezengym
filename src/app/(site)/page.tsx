@@ -1,0 +1,105 @@
+import type { Metadata } from "next";
+import { connection } from "next/server";
+import { Suspense } from "react";
+import {
+  getLatestPosts, getPublicSchedule, getPublishedFaqs, getPublishedPlans, getPublishedServices, getPublishedTestimonials,
+  getPublishedTrainers, getPublishedTransformations, getSiteSettings,
+} from "@/server/queries/public";
+import { SITE } from "@/content/site";
+import { Hero } from "@/components/site/home/hero";
+import {
+  BlogSection, CalculatorsCard, ContactSection, FaqSection, PlansSection, QuizBand, SchedulePreview, ServicesSection,
+  TestimonialsSection, TrainersSection, TransformationsPreview, ValueStrip,
+} from "@/components/site/home/sections";
+import { nextDays } from "@/components/site/schedule-days";
+import { Skeleton } from "@/components/ui/skeleton";
+
+export const metadata: Metadata = {
+  title: { absolute: SITE.title },
+  description: SITE.description,
+  alternates: { canonical: "/" },
+};
+
+async function HeroData() {
+  return <Hero settings={await getSiteSettings()} />;
+}
+async function Services() {
+  return <ServicesSection services={await getPublishedServices()} />;
+}
+async function Transformations() {
+  return <TransformationsPreview items={await getPublishedTransformations()} />;
+}
+async function Plans() {
+  return <PlansSection plans={await getPublishedPlans()} />;
+}
+async function Trainers() {
+  return <TrainersSection trainers={await getPublishedTrainers()} />;
+}
+async function Schedule() {
+  // Kontenjan anlık olduğundan istek anında okunur
+  await connection();
+  const now = new Date();
+  const days = nextDays(now, 7);
+  const sessions = await getPublicSchedule({ from: now, to: new Date(now.getTime() + 7 * 86400000) });
+  return <SchedulePreview days={days} sessions={sessions} />;
+}
+async function Testimonials() {
+  return <TestimonialsSection items={await getPublishedTestimonials()} />;
+}
+async function Blog() {
+  return <BlogSection posts={await getLatestPosts(3)} />;
+}
+async function Faqs() {
+  return <FaqSection faqs={await getPublishedFaqs()} />;
+}
+async function Contact() {
+  return <ContactSection settings={await getSiteSettings()} />;
+}
+
+const block = (h: string, light = false) => (
+  <div className={light ? "surface-light bg-ink-50 text-ink-900" : "bg-ink-950 text-white"}>
+    <div className={`mx-auto max-w-7xl px-4 py-20 ${h}`}>
+      <Skeleton className="size-full" />
+    </div>
+  </div>
+);
+
+export default function HomePage() {
+  return (
+    <>
+      <Suspense fallback={<Hero settings={null} />}>
+        <HeroData />
+      </Suspense>
+      <ValueStrip />
+      <Suspense fallback={block("h-[40rem]", true)}>
+        <Services />
+      </Suspense>
+      <QuizBand />
+      <Suspense fallback={null}>
+        <Transformations />
+      </Suspense>
+      <Suspense fallback={block("h-[36rem]", true)}>
+        <Plans />
+      </Suspense>
+      <Suspense fallback={null}>
+        <Trainers />
+      </Suspense>
+      <Suspense fallback={block("h-[32rem]", true)}>
+        <Schedule />
+      </Suspense>
+      <Suspense fallback={null}>
+        <Testimonials />
+      </Suspense>
+      <CalculatorsCard />
+      <Suspense fallback={null}>
+        <Blog />
+      </Suspense>
+      <Suspense fallback={block("h-[28rem]", true)}>
+        <Faqs />
+      </Suspense>
+      <Suspense fallback={block("h-[40rem]")}>
+        <Contact />
+      </Suspense>
+    </>
+  );
+}

@@ -13,3 +13,7 @@ design-assets
 Dockerfile
 docker-compose*.yml
 .DS_Store
+uploads
+dist
+playwright-report
+test-results

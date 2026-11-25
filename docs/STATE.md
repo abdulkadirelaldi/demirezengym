@@ -12,7 +12,17 @@ Next 16 + Prisma 7 + Tailwind 4 kuruldu, şema + init migration, sözleşme tipl
 Entegrasyon: lint ✓ typecheck ✓ test 84/84 ✓ build ✓ (commit 4d87da2)
 
 ## Faz 2 — Denetim
-| Güvenlik | SEC-01: tehdit modeli + kod denetimi + başlıklar | devam ediyor |
-| Test | QA-01: birim/entegrasyon/E2E/a11y | devam ediyor |
+| Güvenlik | SEC-01: tehdit modeli + kod denetimi + başlıklar | ✅ 0 kritik / 1 yüksek / 2 orta → hepsi kapatıldı |
+| Test | QA-01: birim/entegrasyon/E2E/a11y | ✅ |
 
-## Faz 3 — Düzeltme turu + yayın
+## Faz 3 — Düzeltme turu ✅ (2026-11-25)
+BE-02 (sharp 0.35.5, görsel bellek koruması, sıfırlama zamanlaması, nginx sertleştirme, retention cron, quiz) + FE-02 (a11y 0 ihlal, JS'siz form, foto boyutu, favicon, markdown tel:, perf).
+Doğrulama: lint ✓ · typecheck ✓ · vitest 398/398 ✓ · e2e 136/136 (+18 bilinçli atlanan mobil kopya) ✓ · pnpm audit --prod: 0 açık
+Lighthouse mobil (prod): / 100·100·100·100 · /program-testi 92·100·100·100 · /blog 93·100·100·100
+Not: e2e'de bir kez "hizmet yeniden yayınla" testi paralel koşuda flaky oldu (izole 3/3, tam paket 2. koşu geçti). Veri önbelleği zaman damgası render başlangıcı → yarışa karşı korumalı.
+Not: /blog ve /program-testi LCP (lab) 3.1–3.3s; LCP öğesi yer tutucu siluet — gerçek görsellerle yayında tekrar ölç.
+
+## Faz 4 — Yayın (kullanıcı onayı bekliyor)
+- DNS: demirezengym.com + www → 187.77.66.202
+- Sunucu: /opt/demirezengym, .env (sunucuda üretilecek sırlar), nginx conf + limit conf + certbot, saklama cron
+- İçerik: logo, telefon/WhatsApp, saatler, fiyatlar, eğitmenler, hero görseli; KVKK metinleri hukukçu kontrolü

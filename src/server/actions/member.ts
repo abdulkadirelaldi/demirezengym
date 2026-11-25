@@ -4,6 +4,7 @@
 import { updateTag } from "next/cache";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { Prisma } from "@/generated/prisma/client";
 import { cancelOwnBooking, reserveSpot } from "@/server/booking";
 import { cookieOptions, deleteCookieOptions, MEMBER_SESSION_COOKIE, MEMBER_SESSION_TTL_MS } from "@/lib/auth/constants";
@@ -122,22 +123,26 @@ export async function requestPasswordReset(prev: ActionState, formData: FormData
     rateLimit(`mreset:id:${hashIdentifier("id", identifier)}`, 3, 60 * 60 * 1000),
   ]);
   if (!ipLimit.ok || !idLimit.ok) return { ok: false, message: TOO_MANY };
-  try {
-    const phone = normalizeTrMobile(identifier);
-    const email = phone ? null : emailField.safeParse(identifier).data ?? null;
-    const m = phone
-      ? await db.member.findUnique({ where: { phone }, select: { id: true, firstName: true, email: true, status: true } })
-      : email
-        ? await db.member.findUnique({ where: { email }, select: { id: true, firstName: true, email: true, status: true } })
-        : null;
-    // Yalnızca şifresi olan (davet kabul edilmiş) ve e-postası kayıtlı üyeye gönderilir.
-    if (m && m.email && m.status !== "DISABLED" && m.status !== "INVITED") {
-      const { url } = await issueMemberToken(m.id, "PASSWORD_RESET");
-      await sendEmail({ to: m.email, ...passwordResetEmail(m.firstName, url) });
+  // Arama, token üretimi ve e-posta YANITTAN SONRA (after) çalışır: yanıt süresi kimliğin
+  // kayıtlı olup olmadığını ele vermez (zamanlama ile numaralandırma önlemi — A-03).
+  after(async () => {
+    try {
+      const phone = normalizeTrMobile(identifier);
+      const email = phone ? null : emailField.safeParse(identifier).data ?? null;
+      const m = phone
+        ? await db.member.findUnique({ where: { phone }, select: { id: true, firstName: true, email: true, status: true } })
+        : email
+          ? await db.member.findUnique({ where: { email }, select: { id: true, firstName: true, email: true, status: true } })
+          : null;
+      // Yalnızca şifresi olan (davet kabul edilmiş) ve e-postası kayıtlı üyeye gönderilir.
+      if (m && m.email && m.status !== "DISABLED" && m.status !== "INVITED") {
+        const { url } = await issueMemberToken(m.id, "PASSWORD_RESET");
+        await sendEmail({ to: m.email, ...passwordResetEmail(m.firstName, url) });
+      }
+    } catch (err) {
+      logError("sifre-sifirlama-istek", err);
     }
-  } catch (err) {
-    logError("sifre-sifirlama-istek", err);
-  }
+  });
   return { ok: true, message: RESET_GENERIC };
 }
 
@@ -174,7 +179,7 @@ export async function addProgressEntry(prev: ActionState, formData: FormData): P
   const me = await requireMember();
   const parsed = progressEntrySchema.safeParse(formDataToObject(formData));
   if (!parsed.success) return { ok: false, message: VALIDATION, fieldErrors: toFieldErrors(parsed.error) };
-  if (!(await rateLimit(`progress:${me.id}`, 30, 60 * 60 * 1000)).ok) return { ok: false, message: TOO_MANY };
+  if (!(await rateLimit(`progress:${me.id}`, 10, 60 * 60 * 1000)).ok) return { ok: false, message: TOO_MANY };
   const { recordedOn, note, ...measures } = parsed.data;
   const photo = formData.get("photo");
   let stored: Awaited<ReturnType<typeof storePrivatePhoto>> | null = null;
@@ -255,12 +260,15 @@ export async function updateMemberProfile(prev: ActionState, formData: FormData)
   const me = await requireMember();
   const parsed = memberProfileSchema.safeParse(formDataToObject(formData));
   if (!parsed.success) return { ok: false, message: VALIDATION, fieldErrors: toFieldErrors(parsed.error) };
+  // Oturumlu üyenin başka hesaplardaki e-postaları sınamasını yavaşlatır (A-08).
+  if (!(await rateLimit(`mprofile:${me.id}`, 10, 60 * 60 * 1000)).ok) return { ok: false, message: TOO_MANY };
   try {
     await db.member.update({ where: { id: me.id }, data: { email: parsed.data.email, goals: parsed.data.goals } });
     return { ok: true, message: "Bilgilerin güncellendi." };
   } catch (err) {
     if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") {
-      return { ok: false, message: "Bu e-posta adresi başka bir hesapta kayıtlı.", fieldErrors: { email: ["Bu e-posta adresi kullanılamıyor."] } };
+      // Genel mesaj: adresin başka bir hesapta kayıtlı olduğu açıkça söylenmez.
+      return { ok: false, message: "Bu e-posta adresi kullanılamıyor. Farklı bir adres dene veya salonla iletişime geç.", fieldErrors: { email: ["Bu e-posta adresi kullanılamıyor."] } };
     }
     logError("uye-profil", err);
     return { ok: false, message: FAILED };

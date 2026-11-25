@@ -112,9 +112,17 @@ export function PageHero({
 export function EmptyState({ title, children, action, className }: { title: string; children?: ReactNode; action?: ReactNode; className?: string }) {
   return (
     <div className={cx("mx-auto max-w-xl rounded-card border border-dashed border-current/20 px-6 py-14 text-center", className)}>
-      <h3 className="font-display text-3xl">{title}</h3>
+      <h2 className="font-display text-3xl">{title}</h2>
       {children ? <div className="mt-3 leading-relaxed text-current/70">{children}</div> : null}
       {action ? <div className="mt-7 flex flex-wrap justify-center gap-3">{action}</div> : null}
     </div>
   );
+}
+
+/**
+ * Dekoratif büyük yazı (arka plan "DEMİREZEN", "?" vb.). Metin DOM'da değil CSS ::before içeriğinde çizilir;
+ * böylece ekran okuyucular ve axe kontrast denetimi bunu metin olarak değerlendirmez.
+ */
+export function DecorText({ text, className }: { text: string; className?: string }) {
+  return <span aria-hidden="true" data-text={text} className={cx("pointer-events-none select-none before:content-[attr(data-text)]", className)} />;
 }

@@ -3,7 +3,7 @@
 // Tüm aday formlarının ortak bileşeni (deneme, test sonucu, paket talebi, davet) → requestTrial.
 // JS kapalıyken de çalışır (form action = server action).
 import { useActionState } from "react";
-import { requestTrial } from "@/server/actions/public";
+import { requestTrialForm } from "@/app/(site)/form-actions";
 import type { ActionState } from "@/server/queries/types";
 import { Button, Spinner } from "@/components/ui/button";
 import { Honeypot, Input, Select, Textarea } from "@/components/ui/field";
@@ -11,7 +11,7 @@ import { FormAlert } from "@/components/ui/alert";
 import { ArrowRightIcon } from "@/components/ui/icons";
 import { cx } from "@/components/ui/cx";
 import { TIME_SLOT_LABELS } from "@/content/site";
-import { ConsentFields, SuccessPanel, useDateBounds, useFormValues } from "./shared";
+import { ConsentFields, NoJsFlag, SuccessPanel, useDateBounds, useFormValues } from "./shared";
 
 export type LeadSource = "TRIAL" | "QUIZ" | "PLAN" | "REFERRAL";
 
@@ -39,7 +39,7 @@ export function LeadForm({
   successTitle?: string;
   className?: string;
 }) {
-  const [state, action, pending] = useActionState<ActionState, FormData>(requestTrial, null);
+  const [state, action, pending] = useActionState<ActionState, FormData>(requestTrialForm, null);
   const { values, onSubmit } = useFormValues();
   const dateRef = useDateBounds(30);
   const fe = state?.ok ? undefined : state?.fieldErrors;
@@ -55,6 +55,7 @@ export function LeadForm({
       {referralCode ? <input type="hidden" name="referralCode" value={referralCode} /> : null}
       {interestedPlanId ? <input type="hidden" name="interestedPlanId" value={interestedPlanId} /> : null}
       <Honeypot />
+      <NoJsFlag />
 
       {state && !state.ok ? <FormAlert ok={false} message={state.message ?? "Lütfen işaretli alanları kontrol et."} /> : null}
 

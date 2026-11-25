@@ -3,6 +3,7 @@ import { getCurrentAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { resolveStorageKey } from "@/lib/media";
 import { getCurrentMember } from "@/lib/member-auth";
+import { audit } from "@/server/audit";
 import { fileResponse } from "@/server/file-response";
 
 type Ctx = { params: Promise<{ id: string }> };
@@ -19,6 +20,14 @@ async function handle(request: Request, { params }: Ctx): Promise<Response> {
   if (!media || (!admin && media.ownerMemberId !== member?.id)) return NOT_FOUND();
   const file = resolveStorageKey("private", media.storageKey);
   if (!file) return NOT_FOUND();
+  // Personel görüntülemesi iz kaydına yazılır (A-13); aynı kişi + foto için 10 dk içinde tekrar yazılmaz.
+  if (admin && media.ownerMemberId !== member?.id && request.method === "GET") {
+    const recent = await db.auditLog.findFirst({
+      where: { actorId: admin.id, action: "member.photo.view", targetId: id, createdAt: { gt: new Date(Date.now() - 10 * 60 * 1000) } },
+      select: { id: true },
+    });
+    if (!recent) await audit(admin.id, "member.photo.view", { type: "PrivateMedia", id }, { memberId: media.ownerMemberId });
+  }
   return fileResponse(request, file, media.mimeType, {
     "Cache-Control": "private, no-store",
     "X-Robots-Tag": "noindex, nofollow",

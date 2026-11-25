@@ -67,7 +67,7 @@ const block = (h: string, light = false) => (
 export default function HomePage() {
   return (
     <>
-      <Suspense fallback={<Hero settings={null} />}>
+      <Suspense fallback={<div aria-hidden="true" className="bg-hero min-h-[100svh]" />}>
         <HeroData />
       </Suspense>
       <ValueStrip />

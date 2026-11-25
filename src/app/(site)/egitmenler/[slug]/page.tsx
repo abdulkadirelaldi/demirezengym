@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getPublishedTrainers, getTrainerBySlug } from "@/server/queries/public";
 import { Markdown } from "@/components/markdown";
-import { Container, Eyebrow } from "@/components/site/section";
+import { Container, DecorText, Eyebrow } from "@/components/site/section";
 import { JsonLd } from "@/components/site/json-ld";
 import { CtaBand } from "@/components/site/cta-band";
 import { MediaImage } from "@/components/site/media";
@@ -46,7 +46,7 @@ async function Detail({ params }: { params: PageProps<"/egitmenler/[slug]">["par
               <MediaImage media={t.photo} alt={t.photo.alt || t.name} priority sizes="(min-width: 1024px) 416px, 100vw" className="aspect-[3/4] w-full object-cover" />
             ) : (
               <div className="bg-hero flex aspect-[3/4] items-center justify-center">
-                <span aria-hidden="true" className="font-display text-9xl text-white/15">{initials(t.name)}</span>
+                <DecorText text={initials(t.name)} className="font-display text-9xl text-white/15" />
               </div>
             )}
           </div>

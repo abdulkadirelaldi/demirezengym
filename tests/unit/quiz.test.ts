@@ -62,3 +62,22 @@ describe("rankByTags / buildQuizResult", () => {
     expect(res.weeklyPlan).toHaveLength(3);
   });
 });
+
+describe("sakatlık (limitation=injury) → rehab hizmeti", () => {
+  const catalog = {
+    services: [svc("vg", ["muscle", "strength", "competition"]), svc("fitness", ["fat_loss", "conditioning", "strength", "muscle"]), svc("crossfit", ["conditioning", "fat_loss", "strength"]), svc("fizyo", ["rehab", "mobility"])],
+    trainers: [],
+    plans: [],
+  };
+  it.each(["muscle", "strength", "competition", "fat_loss", "conditioning", "nutrition", "mobility", "rehab"] as const)("hedef=%s → fizyoterapi ilk iki hizmette", (goal) => {
+    const r = buildQuizResult({ ...base, goal, limitation: "injury", style: "solo" }, catalog);
+    expect(r.services.map((s) => s.id)).toContain("fizyo");
+    expect(r.services.length).toBeLessThanOrEqual(2);
+  });
+  it("eşit skorda rehab etiketli öğe önce gelir", () => {
+    const w = goalTagWeights({ ...base, goal: "mobility", limitation: "injury" });
+    w.mobility = 0; w.rehab = 1; w.strength = 1;
+    const r = rankByTags([svc("a", ["strength"]), svc("b", ["rehab"])], (s) => s.tags, w, 2, "rehab");
+    expect(r[0].id).toBe("b");
+  });
+});

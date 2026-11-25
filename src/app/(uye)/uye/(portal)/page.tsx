@@ -32,7 +32,7 @@ async function Dashboard() {
               {d.me.trainer.photo ? (
                 <MediaImage media={d.me.trainer.photo} alt={d.me.trainer.name} sizes="80px" className="size-full object-cover" />
               ) : (
-                <span className="flex size-full items-center justify-center font-display text-3xl text-white/40">{initials(d.me.trainer.name)}</span>
+                <span aria-hidden="true" className="flex size-full items-center justify-center font-display text-3xl text-ink-200">{initials(d.me.trainer.name)}</span>
               )}
             </div>
             <div>
@@ -114,7 +114,7 @@ async function Dashboard() {
       <section aria-labelledby="davet-kart" className="bg-red-gradient relative overflow-hidden rounded-card p-8 sm:p-10">
         <GiftIcon size={120} strokeWidth={1} className="pointer-events-none absolute -right-4 -bottom-6 text-white/15" />
         <h2 id="davet-kart" className="font-display text-4xl sm:text-5xl">Arkadaşını getir</h2>
-        <p className="mt-3 max-w-xl text-white/90">{d.referral.rewardText}</p>
+        <p className="mt-3 max-w-xl text-white">{d.referral.rewardText}</p>
         <p className="mt-4 text-sm">
           Kodun: <strong className="font-display text-2xl tracking-wider">{d.referral.code}</strong> · {d.referral.invited} davet · {d.referral.joined} üye oldu
         </p>

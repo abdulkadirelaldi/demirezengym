@@ -27,7 +27,7 @@ async function List() {
     return (
       <div className="mx-auto max-w-2xl rounded-card border border-ink-200 bg-white p-10 text-center">
         <p className="font-display text-5xl">Fiyat için arayın</p>
-        <p className="mt-4 text-ink-500">Güncel paketler yakında burada listelenecek. Şimdilik bilgi almak için deneme formunu doldurabilir ya da bizi arayabilirsin.</p>
+        <p className="mt-4 text-ink-700">Güncel paketler yakında burada listelenecek. Şimdilik bilgi almak için deneme formunu doldurabilir ya da bizi arayabilirsin.</p>
         <Link href="/ucretsiz-deneme" className={buttonClass("primary", "lg", "mt-7")}>
           Bilgi al
         </Link>
@@ -38,7 +38,7 @@ async function List() {
     <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 lg:items-stretch">
       {plans.map((p) => (
         <li key={p.id}>
-          <PlanCard plan={p} />
+          <PlanCard plan={p} level={2} />
         </li>
       ))}
     </ul>
@@ -54,7 +54,7 @@ export default function PlansPage() {
           <Suspense fallback={<Skeleton className="h-[32rem]" />}>
             <List />
           </Suspense>
-          <p className="mt-10 text-center text-sm text-ink-500">Hangisinin sana uygun olduğundan emin değil misin? <Link href="/program-testi" className="font-semibold text-red-700 underline underline-offset-4">Program testini çöz</Link>.</p>
+          <p className="mt-10 text-center text-sm text-ink-700">Hangisinin sana uygun olduğundan emin değil misin? <Link href="/program-testi" className="font-semibold text-red-700 underline underline-offset-4">Program testini çöz</Link>.</p>
         </Container>
       </Section>
       <Section tone="dark">

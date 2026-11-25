@@ -7,7 +7,7 @@ import type {
 import { buttonClass } from "@/components/ui/button";
 import { ArrowRightIcon, ArrowUpRightIcon, CalculatorIcon, ChevronDownIcon, ClockIcon, MapPinIcon, PhoneIcon, TargetIcon } from "@/components/ui/icons";
 import { ADDRESS, DEFAULT_FAQS, SERVICE_NAMES } from "@/content/site";
-import { Container, Section, SectionHeading } from "../section";
+import { Container, DecorText, Section, SectionHeading } from "../section";
 import { PostCard, ServiceCard, TestimonialCard, TrainerCard } from "../cards";
 import { PlanCard } from "../plan-card";
 import { Marquee } from "../marquee";
@@ -84,16 +84,14 @@ export function ServicesSection({ services }: { services: ServiceListItem[] }) {
 export function QuizBand() {
   return (
     <section aria-labelledby="test-bandi" className="bg-red-gradient relative overflow-hidden py-20 text-white sm:py-24">
-      <div aria-hidden="true" className="pointer-events-none absolute -right-10 -bottom-16 font-display text-[16rem] leading-none text-white/10 select-none sm:text-[22rem]">
-        ?
-      </div>
+      <DecorText text="?" className="absolute -right-10 -bottom-16 font-display text-[16rem] leading-none text-white/10 sm:text-[22rem]" />
       <Container className="relative grid gap-10 lg:grid-cols-[1.4fr_1fr] lg:items-center">
         <div>
-          <p className="text-xs font-semibold tracking-[0.22em] text-white/85 uppercase">6 soru · 1 dakika · kişisel veri yok</p>
+          <p className="text-xs font-semibold tracking-[0.22em] text-white uppercase">6 soru · 1 dakika · kişisel veri yok</p>
           <h2 id="test-bandi" className="mt-4 font-display text-5xl text-balance sm:text-7xl">
             Sana uygun programı birlikte bulalım
           </h2>
-          <p className="mt-5 max-w-xl text-lg leading-relaxed text-white/90">
+          <p className="mt-5 max-w-xl text-lg leading-relaxed text-white">
             Hedefini, seviyeni ve haftada kaç gün ayırabileceğini seç; haftalık planın, sana uyan hizmetler ve paketler anında karşına çıksın.
           </p>
         </div>
@@ -172,7 +170,7 @@ export function PlansSection({ plans }: { plans: PlanItem[] }) {
         ) : (
           <div className="rounded-card border border-ink-200 bg-white p-8 text-center sm:p-12">
             <p className="font-display text-4xl text-ink-900">Fiyat için arayın</p>
-            <p className="mx-auto mt-3 max-w-md text-ink-500">Güncel üyelik seçenekleri yakında burada. Şimdilik bilgi almak için deneme formunu doldurabilirsin.</p>
+            <p className="mx-auto mt-3 max-w-md text-ink-700">Güncel üyelik seçenekleri yakında burada. Şimdilik bilgi almak için deneme formunu doldurabilirsin.</p>
             <Link href="/ucretsiz-deneme" className={buttonClass("primary", "md", "mt-6")}>
               Bilgi al
             </Link>
@@ -233,7 +231,7 @@ export function SchedulePreview({ days, sessions }: { days: ScheduleDay[]; sessi
         {sessions.length ? (
           <ScheduleView days={days} sessions={sessions} />
         ) : (
-          <p className="rounded-card border border-dashed border-ink-200 p-8 text-center text-ink-500">
+          <p className="rounded-card border border-dashed border-ink-200 p-8 text-center text-ink-700">
             Bu hafta için ders programı henüz yayınlanmadı. Güncel saatler için bizi arayabilirsin.
           </p>
         )}

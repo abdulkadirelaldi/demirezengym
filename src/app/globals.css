@@ -93,7 +93,8 @@
 }
 
 @utility bg-red-gradient {
-  background-image: linear-gradient(135deg, var(--color-red-500) 0%, var(--color-red-600) 55%, var(--color-red-700) 100%);
+  /* Açık uç red-600: üzerindeki küçük beyaz metin her noktada ≥ 4.5:1 kalsın (red-500'de ~3.96:1 idi) */
+  background-image: linear-gradient(135deg, var(--color-red-600) 0%, var(--color-red-700) 60%, var(--color-red-800) 100%);
 }
 
 /* Yüzen istatistik kartı (cam efekti) */

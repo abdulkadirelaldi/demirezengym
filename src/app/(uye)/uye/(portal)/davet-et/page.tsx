@@ -20,9 +20,9 @@ async function Content() {
       <div className="space-y-8">
         <div className="bg-red-gradient relative overflow-hidden rounded-card p-8">
           <GiftIcon size={110} strokeWidth={1} className="pointer-events-none absolute -right-3 -bottom-5 text-white/15" />
-          <p className="text-xs font-semibold tracking-widest text-white/85 uppercase">Senin ödülün</p>
+          <p className="text-xs font-semibold tracking-widest text-white uppercase">Senin ödülün</p>
           <p className="mt-2 font-display text-4xl">{r.rewardText}</p>
-          <p className="mt-5 text-xs font-semibold tracking-widest text-white/85 uppercase">Arkadaşının avantajı</p>
+          <p className="mt-5 text-xs font-semibold tracking-widest text-white uppercase">Arkadaşının avantajı</p>
           <p className="mt-1 text-lg">{r.friendText}</p>
         </div>
         <div className="rounded-card border border-ink-700 bg-ink-900 p-6 sm:p-8">

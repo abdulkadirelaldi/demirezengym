@@ -28,7 +28,7 @@ async function Week() {
     return (
       <div className="rounded-card border border-dashed border-ink-200 bg-white p-10 text-center">
         <p className="font-display text-4xl">Program hazırlanıyor</p>
-        <p className="mx-auto mt-3 max-w-md text-ink-500">Bu hafta için grup dersi programı henüz yayınlanmadı. Güncel saatler için bizi arayabilir ya da WhatsApp&apos;tan yazabilirsin.</p>
+        <p className="mx-auto mt-3 max-w-md text-ink-700">Bu hafta için grup dersi programı henüz yayınlanmadı. Güncel saatler için bizi arayabilir ya da WhatsApp&apos;tan yazabilirsin.</p>
       </div>
     );
   }
@@ -50,7 +50,7 @@ export default function SchedulePage() {
       </PageHero>
       <Section tone="light" className="pt-12!">
         <Container>
-          <div className="mb-8 flex flex-wrap items-center gap-3 text-sm text-ink-500" aria-label="Kontenjan göstergeleri">
+          <div className="mb-8 flex flex-wrap items-center gap-3 text-sm text-ink-700" aria-label="Kontenjan göstergeleri">
             <Badge tone="red">8 yer</Badge> boş yer var
             <Badge tone="solid">Son 2 yer</Badge> az kaldı
             <Badge tone="neutral">Dolu</Badge> kontenjan doldu

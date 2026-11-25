@@ -57,7 +57,7 @@ async function Posts({ searchParams }: { searchParams: PageProps<"/blog">["searc
         <ul className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           {items.map((p) => (
             <li key={p.id}>
-              <PostCard post={p} />
+              <PostCard post={p} level={2} />
             </li>
           ))}
         </ul>

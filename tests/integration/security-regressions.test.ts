@@ -146,7 +146,7 @@ describe("9) üye fotoğrafı boyut sınırı (action seviyesi; 10 MB gövde red
 
   // A-02 düzeltmesi Backend'de bekliyor: 40 MP üstü görsel reddedilmeli (decompression bomb).
   // FIXME (vitest: it.skip ≈ test.fixme)
-  it.skip("40 MP üstü (7700×7700) PNG üye fotoğrafı reddedilir", async () => {
+  it("40 MP üstü (7700×7700) PNG üye fotoğrafı reddedilir", async () => {
     const m = await createMember();
     await actAsMember(m.id);
     const png = await sharp({ create: { width: 7700, height: 7700, channels: 3, background: "#000" } }).png().toBuffer();
@@ -157,7 +157,7 @@ describe("9) üye fotoğrafı boyut sınırı (action seviyesi; 10 MB gövde red
 
 describe("A-11) \"use cache\" fonksiyonları argümanları kendi içinde doğrular", () => {
   // Backend düzeltmesi bekleniyor: getReferrerCached / getScheduleCached doğrudan çağrıldığında da regex/aralık kontrolü.
-  it.skip("getScheduleCached geçersiz argümanla Prisma hatası fırlatmaz, boş döner", async () => {
+  it("getScheduleCached geçersiz argümanla Prisma hatası fırlatmaz, boş döner", async () => {
     const mod = (await import("@/server/queries/public")) as Record<string, unknown>;
     const fn = mod.getScheduleCached as ((a: unknown, b: unknown) => Promise<unknown>) | undefined;
     expect(typeof fn).toBe("function");

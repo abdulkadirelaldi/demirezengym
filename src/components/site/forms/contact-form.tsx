@@ -1,21 +1,22 @@
 "use client";
 
 import { useActionState } from "react";
-import { sendContactMessage } from "@/server/actions/public";
+import { sendContactForm } from "@/app/(site)/form-actions";
 import type { ActionState } from "@/server/queries/types";
 import { Button, Spinner } from "@/components/ui/button";
 import { Honeypot, Input, Textarea } from "@/components/ui/field";
 import { FormAlert } from "@/components/ui/alert";
-import { ConsentFields, SuccessPanel, useFormValues } from "./shared";
+import { ConsentFields, NoJsFlag, SuccessPanel, useFormValues } from "./shared";
 
 export function ContactForm() {
-  const [state, action, pending] = useActionState<ActionState, FormData>(sendContactMessage, null);
+  const [state, action, pending] = useActionState<ActionState, FormData>(sendContactForm, null);
   const { values, onSubmit } = useFormValues();
   const fe = state?.ok ? undefined : state?.fieldErrors;
   if (state?.ok) return <SuccessPanel title="Mesajın ulaştı" message={state.message ?? "En kısa sürede dönüş yapacağız."} />;
   return (
     <form action={action} onSubmit={onSubmit} className="relative space-y-5">
       <Honeypot />
+      <NoJsFlag />
       {state && !state.ok ? <FormAlert ok={false} message={state.message ?? "Lütfen işaretli alanları kontrol et."} /> : null}
       <div className="grid gap-5 sm:grid-cols-2">
         <Input label="Ad soyad" name="fullName" autoComplete="name" maxLength={80} defaultValue={values.fullName} errors={fe?.fullName} />

@@ -40,7 +40,7 @@ async function About() {
               <p>Siyah tavanın altında kırmızı ve mavi ışıklar, modern ekipman ve seni tanıyan bir ekip: burada amaç, haftalar sonra fark edeceğin bir gelişim.</p>
             </div>
           )}
-          <p className="mt-8 text-sm text-ink-500">{ADDRESS.full}</p>
+          <p className="mt-8 text-sm text-ink-700">{ADDRESS.full}</p>
         </div>
         <div className="overflow-hidden rounded-card">
           {s.aboutVideo ? (

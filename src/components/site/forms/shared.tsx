@@ -92,3 +92,12 @@ export function useDateBounds(daysAhead = 30) {
   }, [daysAhead]);
   return ref;
 }
+
+/** Yalnızca JS kapalıyken gönderilen işaret alanı (bkz. app/(site)/form-actions.ts) */
+export function NoJsFlag() {
+  return (
+    <noscript>
+      <input type="hidden" name="_nojs" value="1" />
+    </noscript>
+  );
+}

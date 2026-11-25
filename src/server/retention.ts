@@ -18,6 +18,8 @@ export const RETENTION = {
   rateLimitGraceDays: 1,
   /** Yarım kalmış yükleme ara dosyaları */
   tmpUploadHours: 6,
+  /** DB'de kaydı olmayan (yetim) public/private dosyalar: en az bu kadar eski olmalı (yükleme sürerken silinmesin) */
+  orphanFileHours: 24,
 } as const;
 
 export type RetentionResult = {
@@ -29,6 +31,8 @@ export type RetentionResult = {
   rateLimits: number;
   auditLogs: number;
   tmpFiles: number;
+  orphanPublicFiles: number;
+  orphanPrivateFiles: number;
   memberStatusSynced: number;
 };
 
@@ -83,6 +87,64 @@ async function cleanTmpUploads(uploadDir: string | undefined, now: Date): Promis
   return n;
 }
 
+const PUBLIC_FILE_RE = /^\d{4}\/\d{2}\/[a-f0-9]{32}(?:_\d{3,4})?\.(?:webp|mp4|webm)$/;
+const PRIVATE_FILE_RE = /^\d{4}\/\d{2}\/[a-f0-9]{32}\.webp$/;
+
+/** scope/YYYY/MM/<dosya> altındaki dosyalar (yalnızca beklenen derinlik; sembolik bağlar izlenmez). */
+async function listStoredFiles(root: string): Promise<{ key: string; full: string; mtimeMs: number }[]> {
+  const out: { key: string; full: string; mtimeMs: number }[] = [];
+  const years = await readdir(root, { withFileTypes: true }).catch(() => []);
+  for (const y of years) {
+    if (!y.isDirectory() || !/^\d{4}$/.test(y.name)) continue;
+    const months = await readdir(path.join(root, y.name), { withFileTypes: true }).catch(() => []);
+    for (const m of months) {
+      if (!m.isDirectory() || !/^\d{2}$/.test(m.name)) continue;
+      const files = await readdir(path.join(root, y.name, m.name), { withFileTypes: true }).catch(() => []);
+      for (const f of files) {
+        if (!f.isFile()) continue;
+        const full = path.join(root, y.name, m.name, f.name);
+        const st = await stat(full).catch(() => null);
+        if (st) out.push({ key: `${y.name}/${m.name}/${f.name}`, full, mtimeMs: st.mtimeMs });
+      }
+    }
+  }
+  return out;
+}
+
+/**
+ * Yetim dosya taraması: DB'de karşılığı olmayan ve `orphanFileHours`'tan eski dosyalar silinir.
+ * Beklenen ad biçimine uymayan dosyalara dokunulmaz (yanlışlıkla başka bir şeyi silmemek için).
+ */
+async function cleanOrphanFiles(db: PrismaClient, uploadDir: string | undefined, now: Date): Promise<{ pub: number; priv: number }> {
+  if (!uploadDir) return { pub: 0, priv: 0 };
+  const base = path.resolve(uploadDir);
+  const cutoff = now.getTime() - RETENTION.orphanFileHours * 3600_000;
+  const media = await db.media.findMany({ select: { storageKey: true, variants: true } });
+  const known = new Set<string>();
+  for (const m of media) {
+    known.add(m.storageKey);
+    if (m.variants && typeof m.variants === "object") {
+      for (const v of Object.values(m.variants as Record<string, unknown>)) if (typeof v === "string") known.add(v);
+    }
+  }
+  const privKnown = new Set((await db.privateMedia.findMany({ select: { storageKey: true } })).map((p) => p.storageKey));
+  let pub = 0;
+  let priv = 0;
+  for (const f of await listStoredFiles(path.join(base, "public"))) {
+    if (PUBLIC_FILE_RE.test(f.key) && !known.has(f.key) && f.mtimeMs < cutoff) {
+      await rm(f.full, { force: true });
+      pub++;
+    }
+  }
+  for (const f of await listStoredFiles(path.join(base, "private"))) {
+    if (PRIVATE_FILE_RE.test(f.key) && !privKnown.has(f.key) && f.mtimeMs < cutoff) {
+      await rm(f.full, { force: true });
+      priv++;
+    }
+  }
+  return { pub, priv };
+}
+
 export async function runRetention(db: PrismaClient, now = new Date(), opts: { uploadDir?: string } = {}): Promise<RetentionResult> {
   const ago = (days: number) => new Date(now.getTime() - days * DAY);
 
@@ -100,10 +162,12 @@ export async function runRetention(db: PrismaClient, now = new Date(), opts: { u
   const rateLimits = (await db.rateLimit.deleteMany({ where: { resetAt: { lt: ago(RETENTION.rateLimitGraceDays) } } })).count;
   const auditLogs = (await db.auditLog.deleteMany({ where: { createdAt: { lt: ago(RETENTION.auditLogDays) } } })).count;
   const tmpFiles = await cleanTmpUploads(opts.uploadDir, now);
+  const orphans = await cleanOrphanFiles(db, opts.uploadDir, now);
   const memberStatusSynced = await syncMemberStatuses(db, now);
 
   const result: RetentionResult = {
-    leads, memberTokens, adminSessions, memberSessions, pendingLogins, rateLimits, auditLogs, tmpFiles, memberStatusSynced,
+    leads, memberTokens, adminSessions, memberSessions, pendingLogins, rateLimits, auditLogs, tmpFiles,
+    orphanPublicFiles: orphans.pub, orphanPrivateFiles: orphans.priv, memberStatusSynced,
   };
   // Yalnızca sayılar (kişisel veri yok).
   await db.auditLog.create({ data: { actorId: null, action: "retention.run", meta: result } });

@@ -27,7 +27,7 @@ async function List() {
     <ul className="grid grid-cols-1 gap-5 min-[480px]:grid-cols-2 lg:grid-cols-4">
       {trainers.map((t) => (
         <li key={t.id}>
-          <TrainerCard trainer={t} />
+          <TrainerCard trainer={t} level={2} />
         </li>
       ))}
     </ul>

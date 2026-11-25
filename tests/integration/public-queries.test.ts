@@ -79,7 +79,7 @@ describe("blog", () => {
 
   // HATA ADAYI: publishedAt gelecekteyse yazı yine de görünüyor (publishedPostWhere publishedAt <= now kontrol etmiyor).
   // Panelde ileri tarihli yayın özelliği yoksa düşük önem. Bkz. docs/test-report.md BUG-03.
-  it.fails("ileri tarihli (publishedAt > now) yazı henüz listelenmez", async () => {
+  it("ileri tarihli (publishedAt > now) yazı henüz listelenmez", async () => {
     const { items } = await getPublishedPosts({ page: 1, pageSize: 100 });
     expect(items.map((p) => p.slug)).not.toContain(SLUG("ileri-tarih"));
   });

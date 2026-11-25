@@ -4,8 +4,10 @@ import { KEYWORDS, SITE, siteUrl } from "@/content/site";
 import "./globals.css";
 import "@/components/ui/ui.css";
 
-const heading = Anton({ variable: "--font-heading", subsets: ["latin", "latin-ext"], weight: "400", display: "swap" });
-const body = Inter({ variable: "--font-body", subsets: ["latin", "latin-ext"], display: "swap" });
+// LCP: başlık/logo fontu (Anton) önceden yüklenir; gövde fontu (Inter, değişken ve büyük) preload edilmez — bant
+// genişliği kritik yolda Anton'a kalır. adjustFontFallback (varsayılan) boyut-ayarlı yedek fontla kaymayı önler.
+const heading = Anton({ variable: "--font-heading", subsets: ["latin", "latin-ext"], weight: "400", display: "swap", preload: true, adjustFontFallback: true });
+const body = Inter({ variable: "--font-body", subsets: ["latin", "latin-ext"], display: "swap", preload: false, adjustFontFallback: true });
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),

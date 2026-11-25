@@ -3,6 +3,7 @@
 // "Sana Uygun Program" sihirbazı: tek soru – tek ekran, ilerleme çubuğu, geri dön.
 // Klavye: ok tuşları seçeneği değiştirir, Enter / "Devam" ilerler. Fare/dokunma ile seçim otomatik ilerler.
 import Link from "next/link";
+import { DecorText } from "../section";
 import { useEffect, useRef, useState, useTransition, type FormEvent, type RefObject } from "react";
 import { getQuizResult } from "@/server/actions/public";
 import type { QuizAnswers, QuizResult } from "@/server/queries/types";
@@ -186,9 +187,7 @@ function QuizResultView({
         <ol className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-flow-col lg:auto-cols-fr lg:grid-cols-none">
           {result.weeklyPlan.map((d, i) => (
             <li key={`${d.day}-${i}`} className="relative overflow-hidden rounded-2xl border border-ink-700 bg-ink-900 p-5">
-              <span aria-hidden="true" className="absolute -top-3 -right-1 font-display text-7xl text-white/5">
-                {i + 1}
-              </span>
+              <DecorText text={String(i + 1)} className="absolute -top-3 -right-1 font-display text-7xl text-white/5" />
               <p className="text-xs font-semibold tracking-widest text-red-500 uppercase">{d.day}</p>
               <p className="mt-2 leading-snug font-bold">{d.focus}</p>
             </li>

@@ -5,7 +5,8 @@ import { PERIOD_LABELS } from "@/content/site";
 import { formatPrice } from "./format";
 import { PlanRequestButton } from "./plan-request";
 
-export function PlanCard({ plan }: { plan: PlanItem }) {
+export function PlanCard({ plan, level = 3 }: { plan: PlanItem; level?: 2 | 3 }) {
+  const H = `h${level}` as const;
   const f = plan.isFeatured;
   return (
     <article
@@ -20,14 +21,14 @@ export function PlanCard({ plan }: { plan: PlanItem }) {
           En popüler
         </span>
       ) : null}
-      <p className={cx("text-xs font-semibold tracking-[0.2em] uppercase", f ? "text-white/80" : "text-red-600")}>{PERIOD_LABELS[plan.period]}</p>
-      <h3 className="mt-3 font-display text-4xl">{plan.name}</h3>
+      <p className={cx("text-xs font-semibold tracking-[0.2em] uppercase", f ? "text-white" : "text-red-500 [.surface-light_&]:text-red-700")}>{PERIOD_LABELS[plan.period]}</p>
+      <H className="mt-3 font-display text-4xl">{plan.name}</H>
       <div className="mt-6 min-h-16">
         {plan.priceKurus !== null ? (
           <p className="flex flex-wrap items-baseline gap-x-3">
             <span className="font-display text-5xl">{formatPrice(plan.priceKurus)}</span>
             {plan.oldPriceKurus && plan.oldPriceKurus > plan.priceKurus ? (
-              <s className={cx("text-lg", f ? "text-white/70" : "text-current/50")}>
+              <s className={cx("text-lg", f ? "text-white" : "text-current/75")}>
                 <span className="sr-only">Eski fiyat: </span>
                 {formatPrice(plan.oldPriceKurus)}
               </s>
@@ -37,7 +38,7 @@ export function PlanCard({ plan }: { plan: PlanItem }) {
           <p className="font-display text-4xl">Fiyat için arayın</p>
         )}
         {plan.period !== "SESSION_PACK" ? (
-          <p className={cx("mt-1 text-sm", f ? "text-white/80" : "text-current/60")}>{plan.durationDays} gün geçerli</p>
+          <p className={cx("mt-1 text-sm", f ? "text-white" : "text-current/75")}>{plan.durationDays} gün geçerli</p>
         ) : null}
       </div>
       {plan.features.length ? (

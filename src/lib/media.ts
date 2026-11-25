@@ -16,6 +16,67 @@ export type Scope = "public" | "private";
 
 export const IMAGE_WIDTHS = [640, 1280, 1920] as const;
 
+// ───────────── Bellek koruması (decompression bomb / eşzamanlı yük) ─────────────
+// Uygulama konteyneri 384 MB; paylaşımlı VPS. libvips tek iş parçacığı, önbelleksiz;
+// aynı anda yalnızca BİR görsel işlenir, kuyruk sınırlıdır ve beklemenin zaman aşımı vardır.
+sharp.concurrency(1);
+sharp.cache(false);
+
+/** En fazla 40 megapiksel (ör. 8000×5000). Küçük dosyalı dev boyutlu görseller (bomba) reddedilir. */
+export const MAX_INPUT_PIXELS = 40_000_000;
+const QUEUE_LIMIT = 4;
+const QUEUE_TIMEOUT_MS = 30_000;
+
+let busy = false;
+const waiters: { resolve: () => void; timer: NodeJS.Timeout }[] = [];
+
+/** Tek slotlu semafor: iş bitince sıradakine geçer. Kuyruk doluysa veya bekleme uzarsa 503. */
+export async function withImageSlot<T>(fn: () => Promise<T>): Promise<T> {
+  if (busy) {
+    if (waiters.length >= QUEUE_LIMIT) throw new MediaError("Sunucu şu an yoğun. Lütfen birkaç saniye sonra tekrar deneyin.", 503);
+    await new Promise<void>((resolve, reject) => {
+      const entry = {
+        resolve,
+        timer: setTimeout(() => {
+          const i = waiters.indexOf(entry);
+          if (i >= 0) waiters.splice(i, 1);
+          reject(new MediaError("Sunucu şu an yoğun. Lütfen birkaç saniye sonra tekrar deneyin.", 503));
+        }, QUEUE_TIMEOUT_MS),
+      };
+      waiters.push(entry);
+    });
+  }
+  busy = true;
+  try {
+    return await fn();
+  } finally {
+    const next = waiters.shift();
+    if (next) {
+      clearTimeout(next.timer);
+      next.resolve(); // slot doğrudan sıradakine devredilir (busy true kalır)
+    } else {
+      busy = false;
+    }
+  }
+}
+
+type ImageMeta = Awaited<ReturnType<ReturnType<typeof sharp>["metadata"]>>;
+
+/** Önce yalnızca başlığı okur; piksel sayısı sınırı aşıyorsa Türkçe hata ile reddeder. */
+async function assertPixelLimit(input: Buffer | string): Promise<ImageMeta> {
+  let meta: ImageMeta;
+  try {
+    meta = await sharp(input, { limitInputPixels: false }).metadata();
+  } catch {
+    throw new MediaError("Görsel okunamadı. iPhone'dan yüklüyorsan fotoğrafı JPEG olarak paylaşmayı dene.");
+  }
+  if (!meta.width || !meta.height) throw new MediaError("Görsel boyutları okunamadı.");
+  if (meta.width * meta.height > MAX_INPUT_PIXELS) {
+    throw new MediaError("Görsel çözünürlüğü çok yüksek (en fazla 40 megapiksel). Lütfen küçültüp tekrar yükleyin.", 413);
+  }
+  return meta;
+}
+
 /** Herkese açık anahtar biçimi — /media/[...key] route'u yalnızca bunu kabul eder. */
 export const PUBLIC_KEY_RE = /^\d{4}\/\d{2}\/[a-f0-9]{32}(?:_\d{3,4})?\.(?:webp|mp4|webm)$/;
 export const PRIVATE_KEY_RE = /^\d{4}\/\d{2}\/[a-f0-9]{32}\.webp$/;
@@ -123,13 +184,11 @@ export type ProcessedImage = {
  * 640/1280/1920 genişliklerinde (orijinalden büyük olmayan) WebP varyantları üretir.
  */
 export async function processPublicImage(input: Buffer | string): Promise<ProcessedImage> {
-  let meta: sharp.Metadata;
-  try {
-    meta = await sharp(input, { limitInputPixels: 60_000_000 }).metadata();
-  } catch {
-    throw new MediaError("Görsel okunamadı. iPhone'dan yüklüyorsan fotoğrafı JPEG olarak paylaşmayı dene.");
-  }
-  if (!meta.width || !meta.height) throw new MediaError("Görsel boyutları okunamadı.");
+  return withImageSlot(() => processPublicImageInner(input));
+}
+
+async function processPublicImageInner(input: Buffer | string): Promise<ProcessedImage> {
+  const meta = await assertPixelLimit(input);
   const rotated = (meta.orientation ?? 1) >= 5;
   const srcWidth = rotated ? meta.height : meta.width;
   const widths = IMAGE_WIDTHS.filter((w) => w <= srcWidth);
@@ -146,7 +205,7 @@ export async function processPublicImage(input: Buffer | string): Promise<Proces
       const file = resolveStorageKey("public", key);
       if (!file) throw new MediaError("Geçersiz dosya anahtarı.", 500);
       await ensureDir(file);
-      const info = await sharp(input, { limitInputPixels: 60_000_000 })
+      const info = await sharp(input, { limitInputPixels: MAX_INPUT_PIXELS })
         .rotate()
         .resize({ width: w, withoutEnlargement: true })
         .webp({ quality: 80 })
@@ -200,12 +259,14 @@ export async function storePrivatePhoto(file: File): Promise<{ storageKey: strin
   const buf = Buffer.from(await file.arrayBuffer());
   const type = detectFileType(new Uint8Array(buf.subarray(0, 64)));
   if (!isImageType(type)) throw new MediaError("Yalnızca JPG, PNG, WebP veya HEIC fotoğraf yüklenebilir.", 415);
+  return withImageSlot(async () => {
+  await assertPixelLimit(buf);
   const key = `${datedPrefix()}/${randomFileId()}.webp`;
   const out = resolveStorageKey("private", key);
   if (!out) throw new MediaError("Geçersiz dosya anahtarı.", 500);
   await ensureDir(out);
   try {
-    const info = await sharp(buf, { limitInputPixels: 60_000_000 })
+    const info = await sharp(buf, { limitInputPixels: MAX_INPUT_PIXELS })
       .rotate()
       .resize({ width: 1280, height: 1280, fit: "inside", withoutEnlargement: true })
       .webp({ quality: 78 })
@@ -215,6 +276,7 @@ export async function storePrivatePhoto(file: File): Promise<{ storageKey: strin
     await rm(out, { force: true });
     throw new MediaError("Fotoğraf işlenemedi. iPhone'dan yüklüyorsan fotoğrafı JPEG olarak paylaşmayı dene.");
   }
+  });
 }
 
 // ───────────── Silme ─────────────

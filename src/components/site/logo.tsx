@@ -23,16 +23,18 @@ export function Logo({ className, size = "md" }: { className?: string; size?: "s
     <span className={cx("inline-flex items-center gap-2 text-white", className)}>
       <LogoMark className={size === "lg" ? "h-8 w-auto" : "h-5 w-auto sm:h-6"} />
       <span className={cx("font-display leading-none tracking-wide [font-style:italic]", text)}>
-        DEMİREZEN<span className="ml-1 text-red-600">GYM</span>
+        DEMİREZEN <span className="text-red-600">GYM</span>
       </span>
     </span>
   );
 }
 
 export function BrandLink({ className }: { className?: string }) {
+  // Erişilebilir ad görünen metinle başlar (WCAG 2.5.3): "DEMİREZEN GYM — ana sayfa"
   return (
-    <Link href="/" aria-label="Demirezen Gym — ana sayfa" className={cx("inline-flex rounded-md", className)}>
+    <Link href="/" className={cx("inline-flex rounded-md", className)}>
       <Logo />
+      <span className="sr-only"> — ana sayfa</span>
     </Link>
   );
 }

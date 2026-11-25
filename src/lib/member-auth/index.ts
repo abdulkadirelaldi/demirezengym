@@ -3,6 +3,7 @@ import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { MEMBER_SESSION_COOKIE } from "@/lib/auth/constants";
+import { assertSameSiteAction } from "@/lib/auth/fetch-site";
 import { validateMemberSession, type SessionMember } from "./session";
 
 export type CurrentMember = SessionMember & { sessionId: string };
@@ -21,6 +22,7 @@ export const getCurrentMember = cache(async (): Promise<CurrentMember | null> =>
  * Sorgularda daima `memberId = member.id` kullanılmalıdır (IDOR önlemi).
  */
 export async function requireMember(): Promise<CurrentMember> {
+  await assertSameSiteAction();
   const m = await getCurrentMember();
   if (!m) redirect("/uye/giris");
   return m;

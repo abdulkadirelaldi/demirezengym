@@ -45,7 +45,7 @@ export function BookingButton({ s, compact = false }: { s: MemberBookableSession
       <Badge tone="solid">Rezerve</Badge>
     );
   }
-  if (!s.canBook || view.spotsLeft <= 0) return <span className="text-xs text-current/55">{view.spotsLeft <= 0 ? "Dolu" : "Rezervasyon kapalı"}</span>;
+  if (!s.canBook || view.spotsLeft <= 0) return <span className="text-xs text-current/75">{view.spotsLeft <= 0 ? "Dolu" : "Rezervasyon kapalı"}</span>;
   return (
     <button type="button" disabled={pending} onClick={() => act("book")} aria-label={`Rezerve et: ${label}`} className={cx(btn, "bg-red-600 text-white hover:bg-red-500")}>
       {pending ? <Spinner className="size-3" /> : null}
@@ -62,7 +62,7 @@ export function BookingList({ items, past = false }: { items: MemberBookableSess
   return (
     <ul className="space-y-3">
       {items.map((s) => (
-        <li key={s.id} className={cx("flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-ink-700 bg-ink-900 p-5", past && "opacity-70")}>
+        <li key={s.id} className={cx("flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-ink-700 bg-ink-900 p-5", past && "[&_p]:text-ink-400")}>
           <div className="flex items-center gap-5">
             <div className="w-20 shrink-0 text-center">
               <p className="text-xs font-semibold text-red-500 uppercase">{formatWeekday(s.startsAt)}</p>

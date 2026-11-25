@@ -44,6 +44,11 @@ chmod 600 .env
 ## 2. nginx + sertifika
 
 ```bash
+# Hız sınırı bölgeleri (http bağlamı; site dosyası bunları kullanır — önce bu dosya olmalı):
+cat > /etc/nginx/conf.d/demirezengym-limit.conf <<'EOT'
+limit_req_zone $binary_remote_addr zone=demirezengym_giris:10m rate=10r/m;
+limit_req_zone $binary_remote_addr zone=demirezengym_form:10m rate=30r/m;
+EOT
 cp nginx-demirezengym.com.conf /etc/nginx/sites-available/demirezengym.com
 # İlk seferde yalnızca 80 bloğu (443 blokları sertifika olmadan yüklenmez): 443 bloklarını geçici yorum satırı yapın
 ln -s /etc/nginx/sites-available/demirezengym.com /etc/nginx/sites-enabled/
@@ -54,7 +59,11 @@ certbot certonly --webroot -w /var/www/letsencrypt -d demirezengym.com -d www.de
 nginx -t && systemctl reload nginx
 ```
 
-`client_max_body_size 110m` (video ≤ 100 MB) ve `/panel/api/media` için `proxy_request_buffering off` dosyada hazırdır.
+Dosyada hazır: genel `client_max_body_size 10m`, yalnızca `/panel/api/media` için 110m + `proxy_request_buffering off`;
+`/uye/davet/…` ve `/uye/sifre-sifirla/…` için `access_log off` (token'lar loga düşmez); giriş uçlarında `limit_req`;
+`merge_slashes on`; `X-Forwarded-For`/`X-Forwarded-Host` `$remote_addr`/`$host` ile **ezilir** (değiştirmeyin).
+`limit_req_zone` tanımları http bağlamında olmak zorunda olduğundan yukarıdaki `conf.d` dosyası şarttır;
+yoksa `nginx -t` "zero size shared memory zone" hatası verir.
 
 ## 3. İlk yayın (Mac'ten)
 
@@ -102,9 +111,14 @@ Yedekler kişisel veri (KVKK) ve **özel ilerleme fotoğrafları** içerir: dizi
 
 ## 6. Saklama süreleri (KVKK, günlük)
 
-Uygulama imajı `retention.mjs` (scripts/retention.ts'in tek dosyalık paketi) içerir:
+Uygulama imajı `retention.mjs` (scripts/retention.ts'in tek dosyalık paketi) içerir. Compose'taki `saklama` servisi
+(`profiles: [araclar]`) sürekli ÇALIŞMAZ; host cron'u günde bir kez kısa ömürlü konteyner olarak başlatır:
 
-`crontab -e`: `15 4 * * * cd /opt/demirezengym && docker compose exec -T uygulama node retention.mjs >> /var/log/demirezengym-saklama.log 2>&1`
+`crontab -e`: `15 4 * * * cd /opt/demirezengym && docker compose run --rm saklama >> /var/log/demirezengym-saklama.log 2>&1`
+
+Neden bu yöntem: paylaşımlı VPS'te (~1 GB boş) 24 saat boşta bekleyen döngülü bir servis sürekli bellek tutar;
+`docker compose exec uygulama …` ise uygulamanın 384 MB sınırını paylaşır. `run --rm` birkaç saniye çalışır,
+kendi `mem_limit: 128m` sınırı vardır ve sonra kaybolur. Elle: `docker compose run --rm saklama`.
 
 | Veri | Silinme |
 | --- | --- |
@@ -114,6 +128,7 @@ Uygulama imajı `retention.mjs` (scripts/retention.ts'in tek dosyalık paketi) i
 | Hız sınırı sayaçları | Pencere bittikten 1 gün sonra |
 | İz kayıtları (AuditLog) | 1 yıl |
 | Yarım kalmış yükleme ara dosyaları | 6 saat |
+| DB'de kaydı olmayan (yetim) `uploads/public` ve `uploads/private` dosyaları | 24 saatten eskiyse |
 
 Ayrıca üye durumları üyelik tarihleriyle eşitlenir (dondurma bitti → aktif, üyelik bitti → süresi doldu).
 Üye panelden silinince özel fotoğrafları diskten anında silinir. Silinen sayılar AuditLog'a `retention.run` olarak yazılır (kişisel veri yok).
@@ -138,6 +153,7 @@ Uygulama `http://127.0.0.1:3520`. `BUILD_DATABASE_URL=postgresql://demirezen:<ş
 - [ ] Panel → Site ayarları: telefon, WhatsApp, e-posta (bildirimler), saatler, harita gömme adresi girildi
 - [ ] Panel → Eğitmenler/Paketler: yer tutucu kayıtlar ("Eğitmen 1", fiyatsız paketler) gerçek bilgilerle güncellendi
 - [ ] SMTP: mailcow'da `bildirim@demirezengym.com` kutusu, SPF/DKIM/DMARC; Ayarlar → "Test e-postası gönder" başarılı
-- [ ] Saklama cron'u: `/var/log/demirezengym-saklama.log` içinde günlük "tamamlandı" satırı
+- [ ] Saklama cron'u (`docker compose run --rm saklama`): `/var/log/demirezengym-saklama.log` içinde günlük "tamamlandı" satırı
+- [ ] `/etc/nginx/conf.d/demirezengym-limit.conf` mevcut, `nginx -t` temiz
 - [ ] Gerçek istemci IP'si: nginx `X-Forwarded-For $remote_addr` (ezer); AAAA kaydı varsa Docker userland-proxy IPv6 notu (Yaren README)
 - [ ] `/media/` ve `/uye/foto/` yanıt başlıkları: `nosniff`, sırasıyla `immutable` ve `private, no-store`

@@ -34,7 +34,7 @@ async function List() {
     <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
       {services.map((s, i) => (
         <li key={s.id}>
-          <ServiceCard service={s} index={i} />
+          <ServiceCard service={s} index={i} level={2} />
         </li>
       ))}
     </ul>

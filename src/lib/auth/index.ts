@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import type { AdminRole } from "@/generated/prisma/client";
 import { isTotpKeyConfigured } from "@/lib/crypto";
 import { ADMIN_SESSION_COOKIE } from "./constants";
+import { assertSameSiteAction } from "./fetch-site";
 import { validateAdminSession, type SessionAdmin } from "./session";
 
 export type CurrentAdmin = SessionAdmin & { sessionId: string };
@@ -38,6 +39,7 @@ export async function requireAdmin(
   role?: AdminRole,
   opts: { allowWithoutTwoFactor?: boolean } = {},
 ): Promise<CurrentAdmin> {
+  await assertSameSiteAction();
   const admin = await getCurrentAdmin();
   if (!admin) redirect("/panel/giris");
   if (!opts.allowWithoutTwoFactor && mustSetUpTwoFactor(admin)) redirect("/panel/iki-asamali-kurulum");

@@ -87,7 +87,7 @@ export function Hero({ settings }: { settings: PublicSettings | null }) {
             className="h-full w-auto max-w-[92vw] object-contain object-bottom drop-shadow-[0_30px_60px_rgb(0_0_0/0.6)]"
           />
         ) : (
-          <AthleteSilhouette className="h-full w-auto max-w-[80vw] drop-shadow-[0_30px_60px_rgb(0_0_0/0.7)]" />
+          <AthleteSilhouette priority className="h-full w-auto max-w-[80vw] object-contain object-bottom drop-shadow-[0_30px_60px_rgb(0_0_0/0.7)]" />
         )}
       </div>
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[45%] bg-gradient-to-t sm:h-[38%] from-ink-950 via-ink-950/70 to-transparent" />

@@ -2,7 +2,7 @@
 // dış bağlantılar yeni sekmede rel="noopener noreferrer nofollow". Tek özel sözdizimi: ayrı satırda "::video[<mediaId>]".
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
-import ReactMarkdown, { defaultUrlTransform, type Components } from "react-markdown";
+import ReactMarkdown, { type Components } from "react-markdown";
 import type { MediaRef } from "@/server/queries/types";
 import { cx } from "@/components/ui/cx";
 
@@ -11,12 +11,27 @@ function isInternal(href: string) {
   return href.startsWith("/") && !href.startsWith("//") && !href.startsWith("/\\");
 }
 
-function safeUrl(url: string) {
-  const cleaned = defaultUrlTransform(url); // javascript:, data: vb. boşaltır
-  if (!cleaned) return "";
-  if (isInternal(cleaned) || cleaned.startsWith("#")) return cleaned;
-  return /^(https?:|mailto:|tel:)/i.test(cleaned) ? cleaned : "";
+/**
+ * Yalnızca http/https/mailto/tel, kök-göreli (/...), çapa (#...) ve şemasız göreli bağlantılar.
+ * javascript:, data:, vbscript: vb. her şema ve kodlanmış/gizlenmiş varyantlar (kontrol karakteri, ters bölü,
+ * %-kodlu şema) boş döner. Markdown varlıkları (&#58; gibi) bu noktada zaten çözülmüş olur.
+ */
+const SAFE_SCHEME = /^(https?|mailto|tel):/i;
+export function safeUrl(url: string): string {
+  const v = url.trim();
+  if (!v || /[\u0000-\u001F\u007F\\]/.test(v)) return ""; // kontrol karakteri veya ters bölü
+  if (v.startsWith("//")) return ""; // protokol-göreli = dış alan
+  if (v.startsWith("#") || v.startsWith("/") || v.startsWith("?")) return v;
+  const colon = v.indexOf(":");
+  const firstDelim = v.search(/[/?#]/);
+  // İki nokta yoksa ya da ilk / ? # karakterinden sonra geliyorsa şema yoktur → göreli
+  if (colon === -1 || (firstDelim !== -1 && colon > firstDelim)) return v;
+  return SAFE_SCHEME.test(v) ? v : "";
 }
+
+/** Sunucunun ürettiği medya anahtarları (A-14): /media/YYYY/MM/<32 hex>[_genişlik].uzantı — ".." vb. olamaz */
+const MEDIA_IMG = /^\/media\/\d{4}\/\d{2}\/[a-f0-9]{32}(_\d{3,4})?\.webp$/;
+const MEDIA_VIDEO = /^\/media\/\d{4}\/\d{2}\/[a-f0-9]{32}(_\d{3,4})?\.(mp4|webm)$/;
 
 function omitNode<T extends { node?: unknown }>(props: T): Omit<T, "node"> {
   const rest = { ...props };
@@ -52,7 +67,7 @@ const components: Components = {
   td: (p) => <td className="border-b border-current/10 px-3 py-2" {...omitNode(p)} />,
   // Görseller yalnızca kendi medya sunucumuzdan; tembel yüklenir.
   img: ({ src, alt }) =>
-    typeof src === "string" && src.startsWith("/media/") ? (
+    typeof src === "string" && MEDIA_IMG.test(src) ? (
       <img src={src} alt={alt ?? ""} loading="lazy" decoding="async" className="my-8 h-auto w-full rounded-card" />
     ) : alt ? (
       <span className="italic opacity-70">[{alt}]</span>
@@ -123,14 +138,14 @@ export function Markdown({
           );
         }
         const v = videos?.[seg.id];
-        if (!v || v.kind !== "VIDEO" || !v.url.startsWith("/media/")) return null;
+        if (!v || v.kind !== "VIDEO" || !MEDIA_VIDEO.test(v.url)) return null;
         return (
           <figure key={i} className="my-8">
             <video
               controls
               preload="metadata"
               playsInline
-              poster={v.posterUrl?.startsWith("/media/") ? v.posterUrl : undefined}
+              poster={v.posterUrl && MEDIA_IMG.test(v.posterUrl) ? v.posterUrl : undefined}
               className="aspect-video w-full rounded-card bg-ink-900"
               aria-label={v.alt || "Video"}
             >

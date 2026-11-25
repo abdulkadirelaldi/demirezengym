@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DecorText } from "./section";
 import { getSiteSettings } from "@/server/queries/public";
 import { ADDRESS, ALL_LINKS, LEGAL_LINKS, SITE } from "@/content/site";
 import { ClockIcon, InstagramIcon, MailIcon, MapPinIcon, PhoneIcon, TiktokIcon, WhatsappIcon, YoutubeIcon } from "@/components/ui/icons";
@@ -18,9 +19,7 @@ export async function SiteFooter() {
 
   return (
     <footer className="relative overflow-hidden border-t border-ink-800 bg-ink-950 pb-24 sm:pb-0">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 -bottom-[0.18em] text-center font-display text-[22vw] leading-none text-white/[0.03] select-none">
-        DEMİREZEN
-      </div>
+      <DecorText text="DEMİREZEN" className="absolute inset-x-0 -bottom-[0.18em] block text-center font-display text-[22vw] leading-none text-white/[0.03]" />
       <div className="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
         <div className="grid gap-12 lg:grid-cols-[1.3fr_1fr_1fr_1.2fr]">
           <div>

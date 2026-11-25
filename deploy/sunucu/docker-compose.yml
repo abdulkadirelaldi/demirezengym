@@ -58,5 +58,24 @@ services:
         condition: service_healthy
     mem_limit: 384m
 
+  # KVKK saklama + yetim dosya temizliği — SÜREKLİ ÇALIŞMAZ. Host cron'u günde bir kez başlatır:
+  #   15 4 * * * cd /opt/demirezengym && docker compose run --rm saklama >> /var/log/demirezengym-saklama.log 2>&1
+  # Neden döngülü servis değil: paylaşımlı VPS'te (~1 GB boş) 24 saat boşta bekleyen ikinci bir Node süreci
+  # bellek ayırır; `run --rm` ise yalnızca birkaç saniye çalışır, kendi küçük sınırıyla (uygulamanın 384m
+  # bütçesini paylaşmaz; `exec` ile uygulama konteynerinde çalıştırmak o bütçeyi tüketirdi).
+  saklama:
+    image: demirezengym-uygulama:latest
+    profiles: ['araclar']
+    entrypoint: ['node', 'retention.mjs']
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}?schema=public
+      UPLOAD_DIR: /app/uploads
+    volumes:
+      - /opt/demirezengym/uploads:/app/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+    mem_limit: 128m
+
 volumes:
   pgdata:

@@ -126,6 +126,8 @@ describe("şifre sıfırlama", () => {
     const m = await createMember();
     await db.member.update({ where: { id: m.id }, data: { email: `qa-${m.id}@qa.example.com` } });
     const a = await requestPasswordReset(null, form({ identifier: m.phone }));
+    // Arama + token + e-posta after() içinde (A-03); resetRequest() kuyruğu boşaltmadan önce bitmesini bekle.
+    await Promise.all(ctx.afterTasks);
     resetRequest();
     const b = await requestPasswordReset(null, form({ identifier: "+905549999999" }));
     resetRequest();

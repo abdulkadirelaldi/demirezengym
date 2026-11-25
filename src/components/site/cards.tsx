@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DecorText } from "./section";
 import type { PostListItem, ServiceListItem, TestimonialItem, TrainerListItem } from "@/server/queries/types";
 import { Badge } from "@/components/ui/badge";
 import { ArrowUpRightIcon, InstagramIcon, QuoteIcon, StarIcon } from "@/components/ui/icons";
@@ -7,7 +8,10 @@ import { formatDate, initials, safeExternalUrl } from "./format";
 import { MediaImage, MediaPlaceholder } from "./media";
 import { ServiceIcon } from "./service-icon";
 
-export function ServiceCard({ service, index }: { service: ServiceListItem; index?: number }) {
+export type HeadingLevel = 2 | 3;
+
+export function ServiceCard({ service, index, level = 3 }: { service: ServiceListItem; index?: number; level?: HeadingLevel }) {
+  const H = `h${level}` as const;
   return (
     <Link
       href={`/hizmetler/${service.slug}`}
@@ -21,16 +25,14 @@ export function ServiceCard({ service, index }: { service: ServiceListItem; inde
         )}
         <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-ink-900 via-ink-900/20 to-transparent" />
         {index !== undefined ? (
-          <span aria-hidden="true" className="absolute top-4 left-5 font-display text-5xl text-white/25">
-            {String(index + 1).padStart(2, "0")}
-          </span>
+          <DecorText text={String(index + 1).padStart(2, "0")} className="absolute top-4 left-5 font-display text-5xl text-white/25" />
         ) : null}
         <span className="absolute right-4 bottom-4 inline-flex size-12 items-center justify-center rounded-full bg-red-600 text-white shadow-glow">
           <ServiceIcon icon={service.icon} size={22} />
         </span>
       </div>
       <div className="flex flex-1 flex-col p-6">
-        <h3 className="font-display text-3xl">{service.title}</h3>
+        <H className="font-display text-3xl">{service.title}</H>
         <p className="mt-3 flex-1 text-sm leading-relaxed text-ink-400">{service.summary}</p>
         <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-red-500">
           İncele
@@ -41,7 +43,8 @@ export function ServiceCard({ service, index }: { service: ServiceListItem; inde
   );
 }
 
-export function TrainerCard({ trainer }: { trainer: TrainerListItem }) {
+export function TrainerCard({ trainer, level = 3 }: { trainer: TrainerListItem; level?: HeadingLevel }) {
+  const H = `h${level}` as const;
   const ig = safeExternalUrl(trainer.instagramUrl);
   return (
     <article className="group relative overflow-hidden rounded-card border border-ink-700 bg-ink-900 text-white">
@@ -51,13 +54,13 @@ export function TrainerCard({ trainer }: { trainer: TrainerListItem }) {
             <MediaImage media={trainer.photo} alt={trainer.photo.alt || trainer.name} sizes="(min-width: 1024px) 300px, 50vw" className="size-full object-cover transition-transform duration-700 group-hover:scale-105" />
           ) : (
             <div className="bg-hero flex size-full items-center justify-center">
-              <span aria-hidden="true" className="font-display text-8xl text-white/15">{initials(trainer.name)}</span>
+              <DecorText text={initials(trainer.name)} className="font-display text-8xl text-white/15" />
             </div>
           )}
           <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-ink-950 via-ink-950/10 to-transparent" />
         </div>
         <div className="absolute inset-x-0 bottom-0 p-5">
-          <h3 className="font-display text-3xl">{trainer.name}</h3>
+          <H className="font-display text-3xl">{trainer.name}</H>
           <p className="mt-1 text-sm text-ink-200">{trainer.title}</p>
           {trainer.specialties.length ? (
             <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Uzmanlıklar">
@@ -79,7 +82,8 @@ export function TrainerCard({ trainer }: { trainer: TrainerListItem }) {
   );
 }
 
-export function PostCard({ post }: { post: PostListItem }) {
+export function PostCard({ post, level = 3 }: { post: PostListItem; level?: HeadingLevel }) {
+  const H = `h${level}` as const;
   return (
     <Link href={`/blog/${post.slug}`} className="group flex h-full flex-col overflow-hidden rounded-card border border-current/12 bg-current/[0.03] transition-colors hover:border-red-600/60">
       <div className="relative aspect-[16/10] overflow-hidden">
@@ -90,11 +94,11 @@ export function PostCard({ post }: { post: PostListItem }) {
         )}
       </div>
       <div className="flex flex-1 flex-col p-6">
-        <p className="flex items-center gap-2 text-xs font-semibold text-current/60">
+        <p className="flex items-center gap-2 text-xs font-semibold text-current/75">
           {post.category ? <Badge tone="red">{post.category}</Badge> : null}
           <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>
         </p>
-        <h3 className="mt-4 text-xl leading-snug font-bold text-balance group-hover:text-red-600">{post.title}</h3>
+        <H className="mt-4 text-xl leading-snug font-bold text-balance group-hover:text-red-600 [.surface-light_&]:group-hover:text-red-700">{post.title}</H>
         <p className="mt-3 line-clamp-3 flex-1 text-sm leading-relaxed text-current/70">{post.excerpt}</p>
       </div>
     </Link>
@@ -120,7 +124,7 @@ export function TestimonialCard({ item }: { item: TestimonialItem }) {
         </span>
         <span>
           <span className="block font-semibold">{item.name}</span>
-          {item.role ? <span className="block text-sm text-current/60">{item.role}</span> : null}
+          {item.role ? <span className="block text-sm text-current/75">{item.role}</span> : null}
         </span>
       </figcaption>
     </figure>

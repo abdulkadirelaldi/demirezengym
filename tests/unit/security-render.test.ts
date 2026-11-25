@@ -68,7 +68,7 @@ describe("Markdown — tehlikeli bağlantı/HTML üretmez", () => {
 
   // HATA (BUG-02, Frontend, düşük): CLAUDE.md "http/https/mailto/tel/göreli" diyor ama safeUrl önce
   // react-markdown defaultUrlTransform'u çağırıyor; o tel:'i boşaltıyor → telefon bağlantısı düz metne dönüşüyor.
-  it.fails("tel: bağlantısı korunur (src/components/markdown.tsx:16)", () => {
+  it("tel: bağlantısı korunur (src/components/markdown.tsx:16)", () => {
     expect(md("[Ara](tel:+905321234567)")).toContain('href="tel:+905321234567"');
   });
 

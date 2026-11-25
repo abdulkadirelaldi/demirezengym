@@ -50,9 +50,17 @@ export function scoreTags(tags: readonly string[], w: TagWeights): number {
 }
 
 /** Skora göre azalan (eşitlikte orijinal sıra korunur); skoru 0 olanlar yalnızca hiç eşleşme yoksa kullanılır. */
-export function rankByTags<T>(items: readonly T[], getTags: (x: T) => readonly string[], w: TagWeights, limit: number): T[] {
+export function rankByTags<T>(
+  items: readonly T[],
+  getTags: (x: T) => readonly string[],
+  w: TagWeights,
+  limit: number,
+  preferTag?: GoalTag,
+): T[] {
+  const pref = (x: { item: T }) => (preferTag && getTags(x.item).includes(preferTag) ? 1 : 0);
   const scored = items.map((item, i) => ({ item, i, s: scoreTags(getTags(item), w) }));
-  const positive = scored.filter((x) => x.s > 0).sort((a, b) => b.s - a.s || a.i - b.i);
+  // Eşitlikte tercih edilen etiket (ör. sakatlıkta "rehab") önce gelir.
+  const positive = scored.filter((x) => x.s > 0).sort((a, b) => b.s - a.s || pref(b) - pref(a) || a.i - b.i);
   const pool = positive.length ? positive : scored;
   return pool.slice(0, limit).map((x) => x.item);
 }
@@ -198,7 +206,13 @@ export function buildQuizResult(
   catalog: { services: ServiceListItem[]; trainers: TrainerListItem[]; plans: PlanItem[] },
 ): QuizResult {
   const { weights, ...plan } = buildQuizPlan(a);
-  const services = rankByTags(catalog.services, (s) => s.tags, weights, 2);
+  const injury = a.limitation === "injury";
+  let services = rankByTags(catalog.services, (s) => s.tags, weights, 2, injury ? "rehab" : undefined);
+  if (injury) {
+    // Ağrı/sakatlık varsa hedeften bağımsız olarak rehab (fizyoterapi) hizmeti ilk ikide yer alır.
+    const rehab = rankByTags(catalog.services.filter((s) => s.tags.includes("rehab")), (s) => s.tags, weights, 1, "rehab")[0];
+    if (rehab && !services.includes(rehab)) services = [services[0], rehab].filter(Boolean);
+  }
   const trainers = rankByTags(catalog.trainers, (t) => t.specialties, weights, 2);
   const plans = rankByTags(catalog.plans, (p) => p.tags, weights, 2).sort(
     (x, y) => Number(y.isFeatured) - Number(x.isFeatured),

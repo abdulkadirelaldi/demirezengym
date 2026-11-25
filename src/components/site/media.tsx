@@ -68,43 +68,21 @@ export function MediaVideo({ media, className, autoPlay = false }: { media: Medi
  * Görsel yokken yer tutucu: kırmızı parıltılı siyah zemin + soyut, başı üstünde halter kaldıran sporcu silueti.
  * Tamamen dekoratif (aria-hidden).
  */
-export function AthleteSilhouette({ className }: { className?: string }) {
+export function AthleteSilhouette({ className, priority = false }: { className?: string; priority?: boolean }) {
+  // Tek bir statik SVG dosyası: HTML'de tekrar eden satır içi SVG ve yinelenen id'ler olmaz, tarayıcı önbelleğe alır.
   return (
-    <svg viewBox="0 0 400 520" className={className} aria-hidden="true" focusable="false" preserveAspectRatio="xMidYMax meet">
-      <defs>
-        <linearGradient id="dg-body" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#26262a" />
-          <stop offset="1" stopColor="#070707" />
-        </linearGradient>
-        <linearGradient id="dg-rim" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#e01e22" stopOpacity="0.9" />
-          <stop offset="0.5" stopColor="#e01e22" stopOpacity="0" />
-          <stop offset="1" stopColor="#f23235" stopOpacity="0.7" />
-        </linearGradient>
-      </defs>
-      {/* Halter */}
-      <g fill="#18181a" stroke="#6b6b73" strokeWidth="1.5">
-        <rect x="8" y="58" width="384" height="9" rx="4" />
-        <rect x="30" y="20" width="22" height="84" rx="5" />
-        <rect x="56" y="30" width="16" height="64" rx="4" />
-        <rect x="348" y="20" width="22" height="84" rx="5" />
-        <rect x="328" y="30" width="16" height="64" rx="4" />
-      </g>
-      {/* Sporcu: tek parça gövde (V-kesim, kilitli kollar) */}
-      <path
-        id="dg-athlete"
-        fill="url(#dg-body)"
-        d="M122 62 h24 l30 128 c6 -8 12 -12 18 -12 h12 c6 0 12 4 18 12 l30 -128 h24 l-22 150 c-2 18 -6 32 -12 44 c-4 10 -6 22 -8 36 l-6 58 c2 10 4 18 4 28 l-6 132 h-22 l-6 -100 l-6 100 h-22 l-6 -132 c0 -10 2 -18 4 -28 l-6 -58 c-2 -14 -4 -26 -8 -36 c-6 -12 -10 -26 -12 -44 Z"
-      />
-      <ellipse cx="200" cy="150" rx="23" ry="28" fill="url(#dg-body)" />
-      <path
-        d="M122 62 l22 150 c2 18 6 32 12 44 c4 10 6 22 8 36 l6 58 M278 62 l-22 150 c-2 18 -6 32 -12 44 c-4 10 -6 22 -8 36 l-6 58"
-        fill="none"
-        stroke="url(#dg-rim)"
-        strokeWidth="2.5"
-        opacity="0.9"
-      />
-    </svg>
+    <img
+      src="/brand/athlete.svg"
+      alt=""
+      aria-hidden="true"
+      width={400}
+      height={520}
+      draggable={false}
+      loading={priority ? "eager" : "lazy"}
+      fetchPriority={priority ? "high" : undefined}
+      decoding="async"
+      className={className}
+    />
   );
 }
 

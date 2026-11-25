@@ -164,7 +164,11 @@ export async function getPublishedPlans(): Promise<PlanItem[]> {
 
 // ───────────── Blog ─────────────
 
-const publishedPostWhere = { isPublished: true, publishedAt: { not: null } } as const;
+/**
+ * Yayında: işaretli VE yayın tarihi geldi (publishedAt <= şimdi). İleri tarihli yazı tarihine kadar görünmez.
+ * Blog okumaları bu yüzden "hours" ömürlüdür: ileri tarihli yazı en geç ~1 saat içinde kendiliğinden görünür.
+ */
+const publishedPostWhere = () => ({ isPublished: true, publishedAt: { not: null, lte: new Date() } });
 const postListSelect = {
   id: true, slug: true, title: true, excerpt: true, coverId: true, category: true, publishedAt: true,
 } as const;
@@ -181,15 +185,17 @@ async function toPostListItems(rows: PostListRow[]): Promise<PostListItem[]> {
 export async function getPublishedPosts(opts: { page: number; pageSize: number; category?: string }): Promise<{ items: PostListItem[]; total: number; categories: string[] }> {
   "use cache";
   cacheTag(TAGS.posts, TAGS.media);
-  cacheLife("days");
-  const pageSize = Math.min(Math.max(Math.trunc(opts.pageSize) || 9, 1), 50);
-  const page = Math.min(Math.max(Math.trunc(opts.page) || 1, 1), 1000);
-  const category = typeof opts.category === "string" && opts.category.length <= 40 ? opts.category : undefined;
-  const where = { ...publishedPostWhere, ...(category ? { category } : {}) };
+  cacheLife("hours");
+  // Argümanlar doğrudan çağrıda rastgele olabilir (A-11): yalnızca sayı/string kabul edilir.
+  const o: Partial<Record<"page" | "pageSize" | "category", unknown>> = opts && typeof opts === "object" ? opts : {};
+  const pageSize = Math.min(Math.max(Math.trunc(Number(o.pageSize)) || 9, 1), 50);
+  const page = Math.min(Math.max(Math.trunc(Number(o.page)) || 1, 1), 1000);
+  const category = typeof o.category === "string" && o.category.length <= 40 ? o.category : undefined;
+  const where = { ...publishedPostWhere(), ...(category ? { category } : {}) };
   const [rows, total, cats] = await Promise.all([
     db.post.findMany({ where, orderBy: { publishedAt: "desc" }, skip: (page - 1) * pageSize, take: pageSize, select: postListSelect }),
     db.post.count({ where }),
-    db.post.findMany({ where: { ...publishedPostWhere, category: { not: null } }, distinct: ["category"], select: { category: true }, orderBy: { category: "asc" } }),
+    db.post.findMany({ where: { ...publishedPostWhere(), category: { not: null } }, distinct: ["category"], select: { category: true }, orderBy: { category: "asc" } }),
   ]);
   return {
     items: await toPostListItems(rows),
@@ -201,18 +207,18 @@ export async function getPublishedPosts(opts: { page: number; pageSize: number; 
 export async function getLatestPosts(limit: number): Promise<PostListItem[]> {
   "use cache";
   cacheTag(TAGS.posts, TAGS.media);
-  cacheLife("days");
-  const take = Math.min(Math.max(Math.trunc(limit) || 3, 1), 20);
-  const rows = await db.post.findMany({ where: publishedPostWhere, orderBy: { publishedAt: "desc" }, take, select: postListSelect });
+  cacheLife("hours");
+  const take = Math.min(Math.max(Math.trunc(Number(limit)) || 3, 1), 20);
+  const rows = await db.post.findMany({ where: publishedPostWhere(), orderBy: { publishedAt: "desc" }, take, select: postListSelect });
   return toPostListItems(rows);
 }
 
 export async function getPostBySlug(slug: string): Promise<PostDetail | null> {
   "use cache";
   cacheTag(TAGS.posts, TAGS.media);
-  cacheLife("days");
+  cacheLife("hours");
   if (!validSlug(slug)) return null;
-  const p = await db.post.findFirst({ where: { slug, ...publishedPostWhere } });
+  const p = await db.post.findFirst({ where: { slug, ...publishedPostWhere() } });
   if (!p) return null;
   const [item] = await toPostListItems([p]);
   const videos = await mediaRefsByIds(extractVideoIds(p.body));
@@ -304,11 +310,9 @@ const colorOf = (c: string | null): PublicClassSession["color"] => (c && (COLORS
  * işlemleri `schedule` etiketini anında geçersiz kılar.
  */
 export async function getPublicSchedule(opts: { from: Date; to: Date }): Promise<PublicClassSession[]> {
-  const MAX_RANGE = 62 * 24 * 60 * MINUTE;
-  const fromMs = opts.from instanceof Date && !Number.isNaN(opts.from.getTime()) ? opts.from.getTime() : 0;
-  let toMs = opts.to instanceof Date && !Number.isNaN(opts.to.getTime()) ? opts.to.getTime() : fromMs;
-  if (toMs - fromMs > MAX_RANGE) toMs = fromMs + MAX_RANGE;
-  if (toMs <= fromMs) return [];
+  const fromMs = opts?.from instanceof Date ? opts.from.getTime() : NaN;
+  const toMs = opts?.to instanceof Date ? opts.to.getTime() : NaN;
+  if (!Number.isFinite(fromMs) || !Number.isFinite(toMs)) return [];
   // Dakikaya yuvarla: önbellek anahtarı her milisaniyede değişmesin.
   return getScheduleCached(
     new Date(Math.floor(fromMs / MINUTE) * MINUTE).toISOString(),
@@ -316,11 +320,25 @@ export async function getPublicSchedule(opts: { from: Date; to: Date }): Promise
   );
 }
 
-async function getScheduleCached(fromIso: string, toIso: string): Promise<PublicClassSession[]> {
+const MAX_SCHEDULE_RANGE = 62 * 24 * 60 * MINUTE;
+const ISO_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/;
+
+/**
+ * "use cache" fonksiyonları sunucu referansı olarak doğrudan (rastgele argümanla) çağrılabilir (A-11);
+ * bu yüzden TÜM argüman doğrulaması ve kırpma burada, önbellekli fonksiyonun İÇİNDEDİR.
+ * Yalnızca herkese açık ders verisi döner (kişisel veri yok).
+ */
+export async function getScheduleCached(fromIso: unknown, toIso: unknown): Promise<PublicClassSession[]> {
   "use cache";
   cacheTag(TAGS.schedule);
   cacheLife({ stale: 30, revalidate: 30, expire: 60 });
-  return loadSchedule(new Date(fromIso), new Date(toIso));
+  if (typeof fromIso !== "string" || typeof toIso !== "string" || !ISO_RE.test(fromIso) || !ISO_RE.test(toIso)) return [];
+  const fromMs = Date.parse(fromIso);
+  let toMs = Date.parse(toIso);
+  if (!Number.isFinite(fromMs) || !Number.isFinite(toMs)) return [];
+  if (toMs - fromMs > MAX_SCHEDULE_RANGE) toMs = fromMs + MAX_SCHEDULE_RANGE;
+  if (toMs <= fromMs) return [];
+  return loadSchedule(new Date(fromMs), new Date(toMs));
 }
 
 /** Önbelleksiz okuma (üye portalı da kullanır). */
@@ -353,16 +371,15 @@ export async function loadSchedule(from: Date, to: Date): Promise<PublicClassSes
 
 /** Geçerli ve aktif üyeye ait kod → sadece ad (soyad YOK). Geçersizse null. referralEnabled=false ise null. */
 export async function getReferrerByCode(code: string): Promise<ReferrerInfo> {
-  if (typeof code !== "string") return null;
-  const clean = code.trim().toUpperCase();
-  if (!/^[A-Z0-9]{4,12}$/.test(clean)) return null;
-  return getReferrerCached(clean);
+  return getReferrerCached(typeof code === "string" ? code.trim().toUpperCase() : "");
 }
 
-async function getReferrerCached(code: string): Promise<ReferrerInfo> {
+/** Doğrulama önbellekli fonksiyonun İÇİNDE (A-11). Yalnızca ad döner — soyad/telefon YOK. */
+async function getReferrerCached(code: unknown): Promise<ReferrerInfo> {
   "use cache";
   cacheTag(TAGS.referrers, TAGS.settings);
   cacheLife("hours");
+  if (typeof code !== "string" || !/^[A-Z0-9]{4,12}$/.test(code)) return null;
   const [settings, m] = await Promise.all([
     db.siteSettings.findUnique({ where: { id: SETTINGS_ID }, select: { referralEnabled: true } }),
     db.member.findUnique({ where: { referralCode: code }, select: { firstName: true, referralCode: true, status: true } }),

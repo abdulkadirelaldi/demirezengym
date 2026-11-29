@@ -26,7 +26,9 @@ Referans: Volta gym şablonu (Pinterest) — **dev, sıkışık, büyük harf ba
 - Spor Salonu/Fitness Merkezi. Adres: Körfez, Çilingiroğlu Cd. No:12/A, 55270 Atakum/Samsun.
 - Hizmetler: Fitness · Vücut Geliştirme · Reformer Pilates · Müsabaka Hazırlığı · Fizyoterapi · Sporcu Beslenmesi · Crossfit. PT (kişisel antrenör) hizmeti var.
 - ~1.4K Instagram takipçisi. Salon içi: siyah tavan, turuncu/kırmızı ve mavi LED şeritler, modern ekipman.
-- Telefon, saatler, fiyatlar, eğitmen adları: BİLİNMİYOR → seed'de açıkça yer tutucu (panelden düzenlenecek). Uydurma kişi adı/fiyat yazma; "Fiyat için arayın" ve "Eğitmen 1" gibi açık yer tutucular kullan.
+- **Kurucu (2026-11-29, Instagram @gokhun_demirezen biyografisi):** Gökhun Demirezen — Kurucu & Baş Antrenör; 2021 Türkiye Vücut Geliştirme Şampiyonu (100 kg); G.O.P. Üniversitesi Spor Bilimleri Fakültesi; 3. Kademe Vücut Geliştirme ve Fitness Antrenörü; 3. Kademe Güreş Antrenörü. Bunların ötesinde unvan/başarı uydurma.
+- **Fotoğraflar:** `design-assets/gokhun/instagram/` (kendi Instagram paylaşımları, orijinal çözünürlük) ve `design-assets/gokhun/islenmis/` (hero dekupesi macOS Vision ile, portre 4:5). Siteye aktarım: `pnpm import:brand` (idempotent; hero, istatistikler, hakkımızda, kurucu profili, galeri; yer tutucu eğitmenleri gizler). Stok fotoğraf hâlâ YASAK.
+- Telefon, saatler, fiyatlar, diğer eğitmen adları: BİLİNMİYOR → seed'de açıkça yer tutucu (panelden düzenlenecek). Uydurma kişi adı/fiyat yazma; "Fiyat için arayın" ve "Eğitmen 1" gibi açık yer tutucular kullan.
 - Fizyoterapi/beslenme sağlık iddiası içerebilir: "garanti", "kesin sonuç", "en iyi" gibi ifadeler yok; dönüşüm hikâyelerinde "sonuçlar kişiden kişiye değişir" notu.
 
 ## Farklılaştıran özellikler (kapsamın kalbi)

@@ -1,0 +1,126 @@
+// Gökhun Demirezen fotoğraflarını ve gerçek kurucu/eğitmen bilgisini siteye aktarır.
+// Kaynak: design-assets/gokhun/ (Instagram @gokhun_demirezen, orijinal çözünürlük; hero için macOS Vision ile dekupe).
+// İdempotent: aynı originalName ile yüklenmiş medya tekrar yüklenmez; ayarlar/eğitmen upsert edilir.
+//
+// Çalıştırma (yerel):  pnpm import:brand
+// Üretim: uygulama konteynerinde aynı komut (UPLOAD_DIR + DATABASE_URL env'den), design-assets kopyalanarak.
+import "dotenv/config";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import { db } from "@/lib/db";
+import { processPublicImage } from "@/lib/media";
+import { Prisma } from "@/generated/prisma/client";
+
+const ROOT = path.resolve(process.cwd(), "design-assets/gokhun");
+
+type Asset = { key: string; file: string; alt: string };
+
+const ASSETS: Asset[] = [
+  { key: "hero", file: "islenmis/hero-gokhun-dekupe.png", alt: "Demirezen Gym kurucusu Gökhun Demirezen poz verirken" },
+  { key: "portrait", file: "islenmis/gokhun-portre.jpg", alt: "Gökhun Demirezen, Demirezen Gym neon tabelasının önünde" },
+  { key: "stage", file: "instagram/gokhun_02_Cvuic2tKPPq_1440x1440.jpg", alt: "Gökhun Demirezen vücut geliştirme şampiyonası sahnesinde" },
+  { key: "g-pullup", file: "instagram/gokhun_00_Cvuic2tKPPq_1440x1775.jpg", alt: "Demirezen Gym'de barfiks antrenmanı" },
+  { key: "g-pose", file: "instagram/gokhun_01_Cvuic2tKPPq_1440x1791.jpg", alt: "Demirezen Gym antrenman alanında çift biseps pozu" },
+  { key: "g-floor", file: "instagram/gokhun_10_DFnIBH3Asd__1440x1800.jpg", alt: "Demirezen Gym'in ekipman alanı, kırmızı aydınlatma" },
+  { key: "g-led", file: "instagram/gokhun_12_CpnVwLAKS_t_1440x1800.jpg", alt: "Demirezen Gym LED logosu önünde yan göğüs pozu" },
+  { key: "g-front", file: "instagram/gokhun_13_CpnVwLAKS_t_1440x1800.jpg", alt: "Demirezen Gym'de önden lat pozu" },
+  { key: "g-night", file: "instagram/gokhun_09_DFnIBH3Asd__1440x1800.jpg", alt: "Gece antrenmanı sonrası salon girişi" },
+];
+
+const GALLERY: { key: string; caption: string; category: string }[] = [
+  { key: "g-floor", caption: "Antrenman alanı", category: "Salon" },
+  { key: "g-pullup", caption: "Barfiks ve serbest ağırlık alanı", category: "Salon" },
+  { key: "g-led", caption: "Demirezen Gym", category: "Salon" },
+  { key: "g-pose", caption: "Form zamanı", category: "Antrenman" },
+  { key: "g-front", caption: "Disiplin", category: "Antrenman" },
+  { key: "stage", caption: "Şampiyona sahnesi", category: "Etkinlik" },
+  { key: "g-night", caption: "Gece antrenmanı", category: "Antrenman" },
+];
+
+async function importAsset(a: Asset): Promise<string> {
+  const originalName = `gokhun/${a.key}${path.extname(a.file)}`;
+  const existing = await db.media.findFirst({ where: { originalName }, select: { id: true } });
+  if (existing) return existing.id;
+  const buf = await readFile(path.join(ROOT, a.file));
+  const img = await processPublicImage(buf);
+  const row = await db.media.create({
+    data: {
+      kind: "IMAGE", storageKey: img.storageKey, originalName, mimeType: "image/webp", sizeBytes: img.sizeBytes,
+      width: img.width, height: img.height, variants: img.variants, alt: a.alt,
+    },
+    select: { id: true },
+  });
+  console.log(`  + ${a.key} → ${img.width}×${img.height}`);
+  return row.id;
+}
+
+async function main() {
+  const ids: Record<string, string> = {};
+  for (const a of ASSETS) ids[a.key] = await importAsset(a);
+
+  // Hero + hakkımızda (yalnızca Instagram biyografisindeki doğrulanabilir bilgiler)
+  await db.siteSettings.upsert({
+    where: { id: "singleton" },
+    create: { id: "singleton" },
+    update: {},
+  });
+  await db.siteSettings.update({
+    where: { id: "singleton" },
+    data: {
+      heroImageId: ids.hero,
+      heroStats: [
+        { value: "2021", label: "Türkiye Şampiyonu" },
+        { value: "7", label: "Branş" },
+        { value: "1.4K+", label: "Topluluk" },
+      ] satisfies Prisma.InputJsonValue,
+      aboutTitle: "Şampiyonun kurduğu salon",
+      aboutBody: [
+        "Demirezen Gym, **2021 Türkiye Vücut Geliştirme Şampiyonu (100 kg)** Gökhun Demirezen tarafından kuruldu.",
+        "",
+        "Gaziosmanpaşa Üniversitesi Spor Bilimleri Fakültesi mezunu olan Gökhun Demirezen, **3. Kademe Vücut Geliştirme ve Fitness Antrenörü** ve **3. Kademe Güreş Antrenörü** belgelerine sahip. Sahnede kazandığı disiplini, Atakum'daki salonunda her seviyeden sporcuya aktarıyor.",
+        "",
+        "Fitness, vücut geliştirme, reformer pilates, crossfit, müsabaka hazırlığı, fizyoterapi ve sporcu beslenmesi tek çatı altında. Amacımız basit: hedefine uygun bir planla, doğru teknikle ve sürdürülebilir şekilde gelişmeni sağlamak.",
+      ].join("\n"),
+    },
+  });
+
+  // Gerçek kurucu/baş antrenör profili
+  await db.trainer.upsert({
+    where: { slug: "gokhun-demirezen" },
+    create: {
+      slug: "gokhun-demirezen", name: "Gökhun Demirezen", title: "Kurucu & Baş Antrenör",
+      photoId: ids.portrait, sortOrder: -10, isPublished: true,
+      specialties: ["muscle", "strength", "competition", "fat_loss"],
+      certificates: [
+        "2021 Türkiye Vücut Geliştirme Şampiyonu (100 kg)",
+        "3. Kademe Vücut Geliştirme ve Fitness Antrenörü",
+        "3. Kademe Güreş Antrenörü",
+        "Gaziosmanpaşa Üniversitesi Spor Bilimleri Fakültesi",
+      ],
+      instagramUrl: "https://www.instagram.com/gokhun_demirezen/",
+      bio: "Demirezen Gym'in kurucusu ve baş antrenörü. 2021 Türkiye Vücut Geliştirme Şampiyonu (100 kg). Kişisel antrenman, vücut geliştirme ve müsabaka hazırlığı programlarını bizzat yönetiyor.",
+    },
+    update: { photoId: ids.portrait },
+  });
+
+  // Uydurma isim göstermemek için yer tutucu eğitmenleri yayından kaldır (silinmez; panelden düzenlenip açılabilir)
+  const hidden = await db.trainer.updateMany({ where: { slug: { startsWith: "egitmen-" }, isPublished: true }, data: { isPublished: false } });
+
+  // Galeri
+  let added = 0;
+  for (const [i, g] of GALLERY.entries()) {
+    const mediaId = ids[g.key];
+    const exists = await db.galleryItem.findFirst({ where: { mediaId }, select: { id: true } });
+    if (exists) continue;
+    await db.galleryItem.create({ data: { mediaId, caption: g.caption, category: g.category, sortOrder: i * 10 } });
+    added++;
+  }
+  console.log(`Tamam: ${ASSETS.length} medya, kurucu profili, ${hidden.count} yer tutucu eğitmen gizlendi, ${added} galeri öğesi eklendi.`);
+}
+
+main()
+  .catch((err) => {
+    console.error(err);
+    process.exitCode = 1;
+  })
+  .finally(() => db.$disconnect());

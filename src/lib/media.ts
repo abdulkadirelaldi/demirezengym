@@ -191,8 +191,11 @@ async function processPublicImageInner(input: Buffer | string): Promise<Processe
   const meta = await assertPixelLimit(input);
   const rotated = (meta.orientation ?? 1) >= 5;
   const srcWidth = rotated ? meta.height : meta.width;
-  const widths = IMAGE_WIDTHS.filter((w) => w <= srcWidth);
-  if (!widths.length) widths.push(Math.max(1, srcWidth) as (typeof IMAGE_WIDTHS)[number]);
+  const widths: number[] = IMAGE_WIDTHS.filter((w) => w <= srcWidth);
+  // Kaynak, standart genişliklerin arasına düşüyorsa (ör. 1152 veya 1440 px) en büyük varyant olarak
+  // orijinal genişliği de üret; aksi halde 1440'lık görsel 1280'e, 1152'lik portre 640'a düşer (retina'da bulanık).
+  const top = Math.min(srcWidth, IMAGE_WIDTHS[IMAGE_WIDTHS.length - 1]);
+  if (!widths.length || top - widths[widths.length - 1] >= 64) widths.push(Math.max(1, top));
 
   const id = randomFileId();
   const prefix = datedPrefix();

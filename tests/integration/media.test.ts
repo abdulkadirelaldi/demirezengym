@@ -34,6 +34,23 @@ describe("yol güvenliği", () => {
 });
 
 describe("görsel işleme", () => {
+  it.each([
+    [1152, ["640", "1152"]], // portre: 640'a düşmemeli
+    [1440, ["640", "1280", "1440"]], // Instagram tam boy: 1280'de kalmamalı
+    [1300, ["640", "1280"]], // 64 px'ten küçük fark için ek varyant yok
+    [500, ["500"]], // en küçük standarttan küçük: orijinal genişlik
+    [3000, ["640", "1280", "1920"]], // büyük görsel en fazla 1920
+  ])("%i px genişlik → varyantlar %j (şeffaflık korunur)", async (width, expected) => {
+    const png = await sharp({ create: { width, height: 400, channels: 4, background: { r: 224, g: 30, b: 34, alpha: 0 } } }).png().toBuffer();
+    const { tmpPath, size } = await streamToTempFile(streamOf(png), 10 * 1024 * 1024);
+    const out = await storePanelUpload(tmpPath, size);
+    if (out.kind !== "IMAGE") throw new Error("görsel bekleniyordu");
+    expect(Object.keys(out.variants).sort((a, b) => Number(a) - Number(b))).toEqual(expected);
+    expect(out.width).toBe(Number(expected[expected.length - 1]));
+    const meta = await sharp(resolveStorageKey("public", out.storageKey)!).metadata();
+    expect(meta.hasAlpha).toBe(true);
+  });
+
   it("JPEG → WebP varyantları, EXIF/GPS silinir", async () => {
     const jpeg = await sharp({ create: { width: 2000, height: 1000, channels: 3, background: "#e01e22" } })
       .withMetadata({ exif: { IFD0: { Copyright: "gizli", Artist: "test" } } })

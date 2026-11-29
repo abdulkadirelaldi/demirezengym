@@ -85,6 +85,17 @@ Seed idempotenttir; üretimde (`NODE_ENV=production`) demo üye **oluşturulmaz*
 `https://demirezengym.com/panel/giris` → ilk girişte yönetici (OWNER) için **2FA kurulumu zorunludur**;
 kurtarma kodlarını parola yöneticisine kaydedin, ardından **Hesabım**'dan şifreyi değiştirin.
 
+## Önizleme (alan adı alınmadan önce)
+
+`deploy/sunucu/nginx-onizleme.conf` → `/etc/nginx/sites-available/demirezen-onizleme`; `.env`'de
+`APP_URL=https://demirezen.abdulkadirelaldi.com`; yayın: `SITE_URL=https://demirezen.abdulkadirelaldi.com deploy/sunucu/gonder.sh`.
+Basic Auth dosyası `/etc/nginx/demirezen-onizleme.htpasswd`. Gerçek alan adına geçişte: önizleme sitesini kaldır,
+üretim conf'unu kur + certbot, `.env` APP_URL'yi değiştir, `gonder.sh` (SITE_URL'siz) çalıştır.
+
+`pnpm import:brand` üretimde: tünelli `DATABASE_URL` + yerel geçici `UPLOAD_DIR` ile çalıştırılır, ardından
+`rsync -a <UPLOAD_DIR>/ askar:/opt/demirezengym/uploads/ && chown -R 1001:1001` yapılır.
+İçerik tohumlandıktan sonra imaj YENİDEN derlenmeli (build anındaki veri statik kabuğa girer).
+
 ## 4. Güncelleme
 
 Commit'leyin → `deploy/sunucu/gonder.sh`. Migration'lar hem derlemeden önce (tünel) hem konteyner başlangıcında (`prisma migrate deploy`, idempotent) uygulanır. Kapatmak için `SKIP_MIGRATIONS=1`.

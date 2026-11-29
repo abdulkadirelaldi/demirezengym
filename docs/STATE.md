@@ -26,3 +26,13 @@ Not: /blog ve /program-testi LCP (lab) 3.1–3.3s; LCP öğesi yer tutucu siluet
 - DNS: demirezengym.com + www → 187.77.66.202
 - Sunucu: /opt/demirezengym, .env (sunucuda üretilecek sırlar), nginx conf + limit conf + certbot, saklama cron
 - İçerik: logo, telefon/WhatsApp, saatler, fiyatlar, eğitmenler, hero görseli; KVKK metinleri hukukçu kontrolü
+
+### Faz 4a — Önizleme (2026-11-29) 🟡
+- Alan adı demirezengym.com henüz ALINMADI (whois: no match). Kullanıcı Metunic hesabından alacak.
+- Ara çözüm: https://demirezen.abdulkadirelaldi.com — Basic Auth + `X-Robots-Tag: noindex` (`deploy/sunucu/nginx-onizleme.conf`).
+- askar: /opt/demirezengym kuruldu (.env sırları sunucuda üretildi, APP_URL önizleme adresi), db + uygulama çalışıyor.
+- Seed (NODE_ENV=production, OWNER = kullanıcının e-postası) + `pnpm import:brand` tünelden çalıştırıldı;
+  import yerel UPLOAD_DIR'e yazdığı için dosyalar `rsync` ile /opt/demirezengym/uploads'a taşındı (chown 1001).
+- İmaj içerik dolu DB ile yeniden derlendi (cacheComponents: build anındaki veri kabuğa girer).
+- Önizleme ve panel ilk giriş bilgileri: kullanıcının Mac'inde `~/.config/aelaldi/demirezen-onizleme.txt` (repo dışında).
+- Bekleyen: Metunic'te `demirezen` A kaydı → certbot → nginx-onizleme.conf etkinleştirme. SMTP yok (e-posta gönderilmez).

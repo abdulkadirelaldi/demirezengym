@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { connection, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { ADMIN_SESSION_COOKIE, ADMIN_SESSION_TTL_MS, cookieOptions } from "@/lib/auth/constants";
 import { completeAdminLogin } from "@/lib/auth/credentials";
@@ -7,6 +7,8 @@ import { createAdminSession } from "@/lib/auth/session";
 
 /** Şifresiz panel modu (bkz. src/lib/auth/open-panel.ts). Mod kapalıyken 404. */
 export async function GET(request: Request) {
+  // Derleme anında ön-üretilmesin: mod, çalışma anındaki env'e göre belirlenir.
+  await connection();
   if (!isPanelOpen()) return new NextResponse("Bulunamadı", { status: 404 });
   const owner = await db.adminUser.findFirst({
     where: { role: "OWNER", isActive: true },

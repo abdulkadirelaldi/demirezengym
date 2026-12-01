@@ -26,6 +26,7 @@ const ASSETS: Asset[] = [
   { key: "g-floor", file: "instagram/gokhun_10_DFnIBH3Asd__1440x1800.jpg", alt: "Demirezen Gym'in ekipman alanı, kırmızı aydınlatma" },
   { key: "g-led", file: "instagram/gokhun_12_CpnVwLAKS_t_1440x1800.jpg", alt: "Demirezen Gym LED logosu önünde yan göğüs pozu" },
   { key: "g-front", file: "instagram/gokhun_13_CpnVwLAKS_t_1440x1800.jpg", alt: "Demirezen Gym'de önden lat pozu" },
+  { key: "blog-salon", file: "islenmis/blog-salon.jpg", alt: "Gökhun Demirezen, Demirezen Gym antrenman alanında" },
   { key: "g-night", file: "instagram/gokhun_09_DFnIBH3Asd__1440x1800.jpg", alt: "Gece antrenmanı sonrası salon girişi" },
 ];
 
@@ -130,17 +131,29 @@ async function main() {
   // Hizmet kapakları (yalnızca mevcut hizmetlere; slug yoksa atlanır)
   let covers = 0;
   for (const a of SERVICE_COVERS) {
-    const service = await db.service.findUnique({ where: { slug: a.key }, select: { id: true } });
+    const service = await db.service.findUnique({ where: { slug: a.key }, select: { id: true, coverId: true } });
     if (!service) {
       console.warn(`  ! hizmet bulunamadı: ${a.key}`);
       continue;
     }
     const coverId = await importAsset(a);
+    if (service.coverId) continue; // panelden seçilmiş kapak varsa dokunma
     await db.service.update({ where: { id: service.id }, data: { coverId } });
     covers++;
   }
 
-  console.log(`Tamam: ${ASSETS.length} medya, ${covers} hizmet kapağı, kurucu profili, ${hidden.count} yer tutucu eğitmen gizlendi, ${added} galeri öğesi eklendi.`);
+  // Blog kapakları: elimizdeki uygun görseller (yalnızca kapağı boş yazılara). Anahtar = medya anahtarı.
+  const POST_COVERS: Record<string, string> = {
+    "yeni-baslayanlar-icin-ilk-4-hafta": ids["blog-salon"], // salon içi, yatay kesit (gokhun_10'un üstü)
+    "reformer-pilates-kimler-icin-uygun": await importAsset(SERVICE_COVERS.find((a) => a.key === "reformer-pilates")!),
+  };
+  let postCovers = 0;
+  for (const [slug, coverId] of Object.entries(POST_COVERS)) {
+    const r = await db.post.updateMany({ where: { slug, coverId: null }, data: { coverId } });
+    postCovers += r.count;
+  }
+
+  console.log(`Tamam: ${ASSETS.length} medya, ${covers} hizmet kapağı, ${postCovers} blog kapağı, kurucu profili, ${hidden.count} yer tutucu eğitmen gizlendi, ${added} galeri öğesi eklendi.`);
 }
 
 main()

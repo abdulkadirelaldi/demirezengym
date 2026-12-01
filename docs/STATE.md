@@ -36,3 +36,6 @@ Not: /blog ve /program-testi LCP (lab) 3.1–3.3s; LCP öğesi yer tutucu siluet
 - İmaj içerik dolu DB ile yeniden derlendi (cacheComponents: build anındaki veri kabuğa girer).
 - Önizleme ve panel ilk giriş bilgileri: kullanıcının Mac'inde `~/.config/aelaldi/demirezen-onizleme.txt` (repo dışında).
 - DNS A kaydı eklendi, Let's Encrypt sertifikası alındı (bitiş 2027-02-27, certbot otomatik yeniler), nginx-onizleme.conf etkin. SMTP yok (e-posta gönderilmez).
+- 2026-12-01: **Panel GEÇİCİ olarak şifresiz** (proje sahibinin isteği, müşteri sunumu): sunucu `.env` → `PANEL_SIFRESIZ=1`.
+  /panel → ilk OWNER ile otomatik oturum, 2FA atlanır (src/lib/auth/open-panel.ts). Gerçek veri girilmeden ÖNCE
+  `.env`'den silinip `docker compose up -d uygulama` yapılmalı.

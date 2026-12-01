@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { isPanelOpen, OPEN_PANEL_LOGIN_PATH } from "@/lib/auth/open-panel";
 import {
   ADMIN_SESSION_COOKIE, ADMIN_SESSION_TTL_MS, cookieOptions, MEMBER_SESSION_COOKIE, MEMBER_SESSION_TTL_MS,
 } from "@/lib/auth/constants";
@@ -34,6 +35,10 @@ export function proxy(request: NextRequest) {
   if (pathname === "/panel" || pathname.startsWith("/panel/")) {
     const token = request.cookies.get(ADMIN_SESSION_COOKIE)?.value;
     const isLogin = pathname === "/panel/giris" || pathname.startsWith("/panel/giris/");
+    // Şifresiz önizleme modu: giriş formu yerine otomatik oturum (bkz. lib/auth/open-panel.ts)
+    if (isPanelOpen() && (pathname === "/panel/giris" || (!token && !isLogin))) {
+      return privateHeaders(NextResponse.redirect(new URL(OPEN_PANEL_LOGIN_PATH, request.url)));
+    }
     if (!token && !isLogin) return toLogin(request, "/panel/giris", "/panel");
     const res = privateHeaders(NextResponse.next());
     if (token && !isLogin && request.method === "GET") {

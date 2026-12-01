@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import type { AdminRole } from "@/generated/prisma/client";
 import { isTotpKeyConfigured } from "@/lib/crypto";
 import { ADMIN_SESSION_COOKIE } from "./constants";
+import { isPanelOpen } from "./open-panel";
 import { assertSameSiteAction } from "./fetch-site";
 import { validateAdminSession, type SessionAdmin } from "./session";
 
@@ -25,6 +26,7 @@ export const getCurrentAdmin = cache(async (): Promise<CurrentAdmin | null> => {
 /** OWNER için 2FA zorunlu: kurulmadıysa kurulum ekranına yönlendirilir (geliştirmede anahtar yoksa atlanır). */
 export function mustSetUpTwoFactor(admin: Pick<CurrentAdmin, "role" | "totpEnabled">): boolean {
   if (admin.role !== "OWNER" || admin.totpEnabled) return false;
+  if (isPanelOpen()) return false; // geçici şifresiz önizleme modu
   if (!isTotpKeyConfigured() && process.env.NODE_ENV !== "production") return false;
   return true;
 }

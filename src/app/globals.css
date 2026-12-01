@@ -72,8 +72,15 @@
 @utility font-display {
   font-family: var(--font-display);
   text-transform: uppercase;
-  letter-spacing: -0.01em;
-  line-height: 0.88;
+  /* Negatif aralıkta Anton'da "1.4K+" gibi yazılarda K ile + birbirine yapışıyordu. */
+  letter-spacing: 0.02em;
+  /* 1.15 altına İNMEYİN: Anton'da Türkçe büyük harflerin işaretleri (İ noktası, Ç/Ş çengeli, Ğ/Ö/Ü)
+     yüksek/derin; 0.88'de alt satırın İ noktası üst satıra, Ç çengeli alt satıra giriyordu. Tek satırlık
+     dev yazılarda (hero, sayılar) bileşen kendi `leading-*` değerini verebilir. */
+  line-height: 1.15;
+  /* `text-5xl` vb. boyut sınıfları satır aralığını `var(--tw-leading, <varsayılan 1>)` ile verir ve bu
+     utility'den sonra gelir; değişkeni de ayarlamazsak 1.0'a geri dönülür. Açık `leading-*` sınıfı yine kazanır. */
+  --tw-leading: 1.15;
 }
 
 /* Hero zemini: siyahtan merkezde kırmızı parıltıya (referanstaki elektrik mavi yerine) */

@@ -19,7 +19,9 @@ export async function GET(request: Request) {
 
   const { token } = await createAdminSession(owner.id, request.headers.get("user-agent"));
   await completeAdminLogin(owner.id);
-  const res = NextResponse.redirect(new URL("/panel", request.url), 303);
+  // Göreli Location: konteyner içinde request.url iç adresi (0.0.0.0:3000) taşır; tarayıcı göreli adresi
+  // kendi açtığı alan adına göre çözer.
+  const res = new NextResponse(null, { status: 303, headers: { Location: "/panel" } });
   res.cookies.set(ADMIN_SESSION_COOKIE, token, cookieOptions(ADMIN_SESSION_TTL_MS / 1000));
   res.headers.set("Cache-Control", "private, no-store");
   return res;

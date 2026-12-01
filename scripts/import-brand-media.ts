@@ -11,9 +11,11 @@ import { db } from "@/lib/db";
 import { processPublicImage } from "@/lib/media";
 import { Prisma } from "@/generated/prisma/client";
 
-const ROOT = path.resolve(process.cwd(), "design-assets/gokhun");
+const ASSET_DIR = path.resolve(process.cwd(), "design-assets");
+const ROOT = path.join(ASSET_DIR, "gokhun");
 
-type Asset = { key: string; file: string; alt: string };
+// `dir` verilmezse design-assets/gokhun altında aranır; `prefix` originalName önekidir (idempotentlik anahtarı).
+type Asset = { key: string; file: string; alt: string; dir?: string; prefix?: string };
 
 const ASSETS: Asset[] = [
   { key: "hero", file: "islenmis/hero-gokhun-dekupe.png", alt: "Demirezen Gym kurucusu Gökhun Demirezen poz verirken" },
@@ -27,6 +29,16 @@ const ASSETS: Asset[] = [
   { key: "g-night", file: "instagram/gokhun_09_DFnIBH3Asd__1440x1800.jpg", alt: "Gece antrenmanı sonrası salon girişi" },
 ];
 
+// Hizmet kapak görselleri (2026-12-01, proje sahibi iletti). Anahtar = hizmet slug'ı.
+const SERVICE_COVERS: Asset[] = [
+  { key: "fitness", file: "01-fitness.webp", alt: "Kırmızı ışık önünde kettlebell ve dambıl" },
+  { key: "vucut-gelistirme", file: "02-vucut-gelistirme.webp", alt: "Bara takılı olimpik ağırlık plakası" },
+  { key: "reformer-pilates", file: "03-reformer-pilates.webp", alt: "Ahşap gövdeli reformer pilates aleti" },
+  { key: "musabaka-hazirligi", file: "04-musabaka-hazirligi.webp", alt: "Kırmızı zemin önünde altın şampiyonluk kupası" },
+  { key: "fizyoterapi", file: "05-fizyoterapi.webp", alt: "Egzersiz minderi, masaj topu ve terapi ekipmanları" },
+  { key: "sporcu-beslenmesi", file: "06-sporcu-beslenmesi.webp", alt: "Izgara tavuk, pirinç ve sebzeli öğün kabı yanında shaker" },
+].map((a) => ({ ...a, dir: "hizmetler", prefix: "hizmet" }));
+
 const GALLERY: { key: string; caption: string; category: string }[] = [
   { key: "g-floor", caption: "Antrenman alanı", category: "Salon" },
   { key: "g-pullup", caption: "Barfiks ve serbest ağırlık alanı", category: "Salon" },
@@ -38,10 +50,10 @@ const GALLERY: { key: string; caption: string; category: string }[] = [
 ];
 
 async function importAsset(a: Asset): Promise<string> {
-  const originalName = `gokhun/${a.key}${path.extname(a.file)}`;
+  const originalName = `${a.prefix ?? "gokhun"}/${a.key}${path.extname(a.file)}`;
   const existing = await db.media.findFirst({ where: { originalName }, select: { id: true } });
   if (existing) return existing.id;
-  const buf = await readFile(path.join(ROOT, a.file));
+  const buf = await readFile(a.dir ? path.join(ASSET_DIR, a.dir, a.file) : path.join(ROOT, a.file));
   const img = await processPublicImage(buf);
   const row = await db.media.create({
     data: {
@@ -115,7 +127,20 @@ async function main() {
     await db.galleryItem.create({ data: { mediaId, caption: g.caption, category: g.category, sortOrder: i * 10 } });
     added++;
   }
-  console.log(`Tamam: ${ASSETS.length} medya, kurucu profili, ${hidden.count} yer tutucu eğitmen gizlendi, ${added} galeri öğesi eklendi.`);
+  // Hizmet kapakları (yalnızca mevcut hizmetlere; slug yoksa atlanır)
+  let covers = 0;
+  for (const a of SERVICE_COVERS) {
+    const service = await db.service.findUnique({ where: { slug: a.key }, select: { id: true } });
+    if (!service) {
+      console.warn(`  ! hizmet bulunamadı: ${a.key}`);
+      continue;
+    }
+    const coverId = await importAsset(a);
+    await db.service.update({ where: { id: service.id }, data: { coverId } });
+    covers++;
+  }
+
+  console.log(`Tamam: ${ASSETS.length} medya, ${covers} hizmet kapağı, kurucu profili, ${hidden.count} yer tutucu eğitmen gizlendi, ${added} galeri öğesi eklendi.`);
 }
 
 main()

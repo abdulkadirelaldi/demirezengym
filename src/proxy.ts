@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { isPanelOpen, OPEN_PANEL_LOGIN_PATH } from "@/lib/auth/open-panel";
+import { SALON_MODULE_ACTIVE } from "@/lib/features";
 import {
   ADMIN_SESSION_COOKIE, ADMIN_SESSION_TTL_MS, cookieOptions, MEMBER_SESSION_COOKIE, MEMBER_SESSION_TTL_MS,
 } from "@/lib/auth/constants";
@@ -32,6 +33,15 @@ function toLogin(request: NextRequest, loginPath: string, home: string) {
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
+  // Salon modülü kapalı (lib/features.ts): üye portalı, davet ve ders programı geçici olarak yönlendirilir.
+  if (!SALON_MODULE_ACTIVE) {
+    const target =
+      pathname === "/uye" || pathname.startsWith("/uye/") ? "/"
+      : pathname.startsWith("/davet/") || pathname === "/ders-programi" ? "/ucretsiz-deneme"
+      : null;
+    if (target) return privateHeaders(NextResponse.redirect(new URL(target, request.url), 307));
+  }
+
   if (pathname === "/panel" || pathname.startsWith("/panel/")) {
     const token = request.cookies.get(ADMIN_SESSION_COOKIE)?.value;
     const isLogin = pathname === "/panel/giris" || pathname.startsWith("/panel/giris/");
@@ -62,5 +72,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/panel", "/panel/((?!api(?:/|$)).*)", "/uye", "/uye/((?!foto(?:/|$)).*)"],
+  matcher: ["/panel", "/panel/((?!api(?:/|$)).*)", "/uye", "/uye/((?!foto(?:/|$)).*)", "/davet/:path*", "/ders-programi"],
 };

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SALON_MODULE_ACTIVE } from "@/lib/features";
 import { DecorText } from "./section";
 import { getSiteSettings } from "@/server/queries/public";
 import { ADDRESS, ALL_LINKS, LEGAL_LINKS, SITE } from "@/content/site";
@@ -68,14 +69,18 @@ export async function SiteFooter() {
             ) : (
               <p className="mt-5 text-sm leading-relaxed text-ink-400">Güncel çalışma saatleri için bizi arayabilir ya da Instagram&apos;dan yazabilirsin.</p>
             )}
-            <h2 className="mt-8 text-xs font-semibold tracking-[0.2em] text-red-500 uppercase">Üyeler</h2>
-            <ul className="mt-4 space-y-2.5 text-sm">
-              <li>
-                <Link href="/uye/giris" className="text-ink-200 hover:text-white">
-                  Üye girişi
-                </Link>
-              </li>
-            </ul>
+            {SALON_MODULE_ACTIVE ? (
+              <>
+                <h2 className="mt-8 text-xs font-semibold tracking-[0.2em] text-red-500 uppercase">Üyeler</h2>
+                <ul className="mt-4 space-y-2.5 text-sm">
+                  <li>
+                    <Link href="/uye/giris" className="text-ink-200 hover:text-white">
+                      Üye girişi
+                    </Link>
+                  </li>
+                </ul>
+              </>
+            ) : null}
           </div>
 
           <div>

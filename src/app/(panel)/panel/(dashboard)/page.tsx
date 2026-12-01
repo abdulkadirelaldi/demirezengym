@@ -5,6 +5,8 @@ import { formatTrMobile } from "@/lib/phone";
 import { formatDateKeyTR, formatShortDateTR, formatTimeTR } from "@/lib/time";
 import { dbDateToKey } from "@/lib/time";
 import { getDashboardData } from "@/server/queries/panel";
+import { SALON_MODULE_ACTIVE } from "@/lib/features";
+import { isPanelOpen } from "@/lib/auth/open-panel";
 
 export const metadata = { title: "Özet" };
 // Panel tamamen kişiye özel ve istek anında (oturum + DB) render edilir; anlık gezinme doğrulaması kapalı.
@@ -18,24 +20,24 @@ export default async function DashboardPage({ searchParams }: PageProps<"/panel"
       <PageHeader
         title={`Merhaba, ${d.admin.name.split(" ")[0]}`}
         description="Bugünün özeti"
-        actions={<><ButtonLink href="/panel/uyeler/yeni">+ Yeni üye</ButtonLink><ButtonLink href="/panel/dersler" secondary>Ders programı</ButtonLink></>}
+        actions={SALON_MODULE_ACTIVE ? <><ButtonLink href="/panel/uyeler/yeni">+ Yeni üye</ButtonLink><ButtonLink href="/panel/dersler" secondary>Ders programı</ButtonLink></> : undefined}
       />
       {noPermission ? <Notice tone="warn">Bu sayfa için yetkiniz yok (yalnızca yönetici).</Notice> : null}
-      {!d.twoFactorEnabled ? (
+      {!d.twoFactorEnabled && !isPanelOpen() ? (
         <Notice tone="warn">
           Hesabınızda iki aşamalı doğrulama kapalı. <Link className="underline" href="/panel/hesap">Hesap</Link> sayfasından açmanız önerilir.
         </Notice>
       ) : null}
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className={`grid grid-cols-2 gap-3 ${SALON_MODULE_ACTIVE ? "lg:grid-cols-4" : ""}`}>
         <Stat label="Yeni aday" value={d.newLeadCount} href="/panel/adaylar?durum=NEW" />
-        <Stat label="Aktif üye" value={d.activeMembers} href="/panel/uyeler" />
+        {SALON_MODULE_ACTIVE ? <Stat label="Aktif üye" value={d.activeMembers} href="/panel/uyeler" /> : null}
         <Stat
           label="Dönüşüm oranı (90 gün)"
           value={d.conversion.rate === null ? "—" : `%${d.conversion.rate}`}
           hint={`${d.conversion.converted} / ${d.conversion.leads} aday`}
         />
-        <Stat label="Verilecek ödül" value={d.earnedRewards} href="/panel/referanslar?durum=EARNED" />
+        {SALON_MODULE_ACTIVE ? <Stat label="Verilecek ödül" value={d.earnedRewards} href="/panel/referanslar?durum=EARNED" /> : null}
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
@@ -55,6 +57,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/panel"
           ) : <EmptyState>Yeni aday yok.</EmptyState>}
         </Card>
 
+        {SALON_MODULE_ACTIVE ? <>
         <Card title="Bugünkü dersler" actions={<Link href="/panel/dersler" className="text-sm text-red-300 hover:underline">Program →</Link>}>
           {d.todaySessions.length ? (
             <ul className="divide-y divide-ink-700">
@@ -91,6 +94,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/panel"
             </ul>
           ) : <EmptyState>Önümüzdeki 7 günde biten üyelik yok.</EmptyState>}
         </Card>
+        </> : null}
       </div>
     </>
   );

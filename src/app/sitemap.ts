@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getPublishedPosts, getPublishedServices, getPublishedTrainers } from "@/server/queries/public";
 import { siteUrl } from "@/content/site";
+import { SALON_MODULE_ACTIVE } from "@/lib/features";
 
 type Freq = MetadataRoute.Sitemap[number]["changeFrequency"];
 const STATIC: { path: string; priority: number; changeFrequency: Freq }[] = [
@@ -8,7 +9,7 @@ const STATIC: { path: string; priority: number; changeFrequency: Freq }[] = [
   { path: "/hizmetler", priority: 0.9, changeFrequency: "monthly" },
   { path: "/paketler", priority: 0.9, changeFrequency: "monthly" },
   { path: "/ucretsiz-deneme", priority: 0.9, changeFrequency: "monthly" },
-  { path: "/ders-programi", priority: 0.8, changeFrequency: "daily" },
+  ...(SALON_MODULE_ACTIVE ? [{ path: "/ders-programi", priority: 0.8, changeFrequency: "daily" as Freq }] : []),
   { path: "/program-testi", priority: 0.8, changeFrequency: "monthly" },
   { path: "/hesaplayicilar", priority: 0.7, changeFrequency: "monthly" },
   { path: "/egitmenler", priority: 0.7, changeFrequency: "monthly" },

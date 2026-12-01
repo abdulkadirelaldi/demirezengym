@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SALON_MODULE_ACTIVE } from "@/lib/features";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import {
@@ -84,9 +85,11 @@ export default function HomePage() {
       <Suspense fallback={null}>
         <Trainers />
       </Suspense>
-      <Suspense fallback={block("h-[32rem]", true)}>
-        <Schedule />
-      </Suspense>
+      {SALON_MODULE_ACTIVE ? (
+        <Suspense fallback={block("h-[32rem]", true)}>
+          <Schedule />
+        </Suspense>
+      ) : null}
       <Suspense fallback={null}>
         <Testimonials />
       </Suspense>

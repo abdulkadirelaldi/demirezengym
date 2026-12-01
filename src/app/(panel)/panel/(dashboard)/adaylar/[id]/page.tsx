@@ -10,6 +10,7 @@ import { dbDateToKey, formatDateKeyTR, formatDateTimeTR, todayKey } from "@/lib/
 import { LEAD_STATUSES } from "@/lib/validation";
 import { deleteLeadAction, updateLeadAction } from "@/server/actions/panel/leads";
 import { splitFullName } from "@/server/members";
+import { SALON_MODULE_ACTIVE } from "@/lib/features";
 import { getLead, getPlanOptions } from "@/server/queries/panel";
 import type { GoalTag } from "@/server/queries/types";
 
@@ -70,7 +71,7 @@ export default async function LeadPage({ params }: PageProps<"/panel/adaylar/[id
         description={<>{LEAD_SOURCE[lead.source]} · {formatDateTimeTR(lead.createdAt)} <Badge tone={st.tone}>{st.label}</Badge></>}
         actions={<ButtonLink href="/panel/adaylar" secondary>← Adaylar</ButtonLink>}
       />
-      {existingMember && !lead.convertedMember ? (
+      {SALON_MODULE_ACTIVE && existingMember && !lead.convertedMember ? (
         <Notice tone="warn">
           Bu telefon numarasıyla kayıtlı bir üye var: <Link className="underline" href={`/panel/uyeler/${existingMember.id}`}>{existingMember.firstName} {existingMember.lastName}</Link>
         </Notice>
@@ -122,7 +123,7 @@ export default async function LeadPage({ params }: PageProps<"/panel/adaylar/[id
           </ActionForm>
         </Card>
 
-        <Card title="Üyeye dönüştür" className="lg:col-span-2">
+        {SALON_MODULE_ACTIVE ? <Card title="Üyeye dönüştür" className="lg:col-span-2">
           {lead.convertedMember ? (
             <p className="text-sm text-ink-200">
               Bu aday üye oldu: <Link className="text-red-300 hover:underline" href={`/panel/uyeler/${lead.convertedMember.id}`}>{lead.convertedMember.firstName} {lead.convertedMember.lastName}</Link>
@@ -134,7 +135,7 @@ export default async function LeadPage({ params }: PageProps<"/panel/adaylar/[id
               today={todayKey()}
             />
           )}
-        </Card>
+        </Card> : null}
       </div>
 
       <Card title="Tehlikeli bölge" className="mt-6">

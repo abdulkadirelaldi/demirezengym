@@ -47,6 +47,11 @@ export const KEYWORDS = [
   "Demirezen Gym",
 ];
 
+import { SALON_MODULE_ACTIVE } from "@/lib/features";
+
+// Ders programı salon modülüne bağlı (lib/features.ts); kapalıyken menülerden çıkar.
+const salonLink = (l: { href: string }) => SALON_MODULE_ACTIVE || l.href !== "/ders-programi";
+
 export const NAV_LINKS = [
   { href: "/hizmetler", label: "Hizmetler" },
   { href: "/paketler", label: "Paketler" },
@@ -54,7 +59,7 @@ export const NAV_LINKS = [
   { href: "/program-testi", label: "Program Testi" },
   { href: "/donusumler", label: "Dönüşümler" },
   { href: "/iletisim", label: "İletişim" },
-] as const;
+].filter(salonLink);
 
 /** Mobil menü ve footer için genişletilmiş liste */
 export const ALL_LINKS = [
@@ -69,7 +74,7 @@ export const ALL_LINKS = [
   { href: "/galeri", label: "Galeri" },
   { href: "/blog", label: "Blog" },
   { href: "/iletisim", label: "İletişim" },
-] as const;
+].filter(salonLink);
 
 export const LEGAL_LINKS = [
   { href: "/kvkk", label: "KVKK Aydınlatma Metni" },

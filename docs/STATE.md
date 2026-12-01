@@ -39,3 +39,7 @@ Not: /blog ve /program-testi LCP (lab) 3.1–3.3s; LCP öğesi yer tutucu siluet
 - 2026-12-01: **Panel GEÇİCİ olarak şifresiz** (proje sahibinin isteği, müşteri sunumu): sunucu `.env` → `PANEL_SIFRESIZ=1`.
   /panel → ilk OWNER ile otomatik oturum, 2FA atlanır (src/lib/auth/open-panel.ts). Gerçek veri girilmeden ÖNCE
   `.env`'den silinip `docker compose up -d uygulama` yapılmalı.
+- 2026-12-01: **Salon modülü KAPALI** (`src/lib/features.ts` → `SALON_MODULE_ACTIVE = false`; Maksigym'e göre yeniden
+  tasarlanacak). Panel: Üyeler/Dersler/Referanslar menüde "Yakında", sayfalar bilgi kutusu; özet ve aday detayında üye/ders
+  kısımları gizli. Site: Üye Girişi bağlantıları, ana sayfa ders programı, menüdeki Ders Programı gizli; /uye→/,
+  /davet/*, /ders-programi → /ucretsiz-deneme (307). Adaylar açık. Not: e2e'deki üye/rezervasyon/davet senaryoları bu modda geçmez.

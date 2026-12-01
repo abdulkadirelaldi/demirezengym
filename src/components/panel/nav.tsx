@@ -2,8 +2,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { SALON_MODULE_ACTIVE } from "@/lib/features";
 
-type Item = { href: string; label: string; owner?: boolean };
+type Item = { href: string; label: string; owner?: boolean; soon?: boolean };
 type Group = { title?: string; items: Item[] };
 
 const GROUPS: Group[] = [
@@ -12,9 +13,9 @@ const GROUPS: Group[] = [
     title: "Salon",
     items: [
       { href: "/panel/adaylar", label: "Adaylar" },
-      { href: "/panel/uyeler", label: "Üyeler" },
-      { href: "/panel/dersler", label: "Dersler" },
-      { href: "/panel/referanslar", label: "Referanslar" },
+      { href: "/panel/uyeler", label: "Üyeler", soon: !SALON_MODULE_ACTIVE },
+      { href: "/panel/dersler", label: "Dersler", soon: !SALON_MODULE_ACTIVE },
+      { href: "/panel/referanslar", label: "Referanslar", soon: !SALON_MODULE_ACTIVE },
     ],
   },
   {
@@ -135,6 +136,16 @@ export function PanelNav({ footer, isOwner }: { footer: ReactNode; isOwner: bool
                 <ul className="space-y-0.5">
                   {items.map((item) => {
                     const active = isActive(item.href);
+                    if (item.soon) {
+                      return (
+                        <li key={item.href}>
+                          <span aria-disabled="true" title="Maksigym düzenine göre hazırlanıyor" className="flex cursor-not-allowed items-center justify-between rounded-xl px-3 py-2 text-sm text-ink-500">
+                            {item.label}
+                            <span className="rounded-full border border-ink-700 px-2 py-0.5 text-[10px] uppercase tracking-wide text-ink-400">Yakında</span>
+                          </span>
+                        </li>
+                      );
+                    }
                     return (
                       <li key={item.href}>
                         <Link

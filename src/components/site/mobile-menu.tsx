@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { SALON_MODULE_ACTIVE } from "@/lib/features";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
@@ -80,10 +81,12 @@ export function MobileMenu() {
           <Link href="/ucretsiz-deneme" onClick={close} className={buttonClass("primary", "lg", "w-full")}>
             Ücretsiz Deneme
           </Link>
-          <Link href="/uye/giris" onClick={close} className={buttonClass("outline", "lg", "w-full text-white")}>
-            <UserIcon size={18} />
-            Üye Girişi
-          </Link>
+          {SALON_MODULE_ACTIVE ? (
+            <Link href="/uye/giris" onClick={close} className={buttonClass("outline", "lg", "w-full text-white")}>
+              <UserIcon size={18} />
+              Üye Girişi
+            </Link>
+          ) : null}
         </div>
         <p className="mt-8 text-sm text-ink-400">{ADDRESS.full}</p>
       </nav>

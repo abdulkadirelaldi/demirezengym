@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SALON_MODULE_ACTIVE } from "@/lib/features";
 import { Suspense } from "react";
 import { buttonClass } from "@/components/ui/button";
 import { UserIcon } from "@/components/ui/icons";
@@ -24,10 +25,12 @@ export function SiteHeader() {
           </Suspense>
         </nav>
         <div className="flex items-center gap-2">
-          <Link href="/uye/giris" className="hidden items-center gap-2 rounded-full px-3 py-2 text-sm font-medium text-ink-200 transition-colors hover:text-white sm:inline-flex">
-            <UserIcon size={17} />
-            Üye Girişi
-          </Link>
+          {SALON_MODULE_ACTIVE ? (
+            <Link href="/uye/giris" className="hidden items-center gap-2 rounded-full px-3 py-2 text-sm font-medium text-ink-200 transition-colors hover:text-white sm:inline-flex">
+              <UserIcon size={17} />
+              Üye Girişi
+            </Link>
+          ) : null}
           <span className="hidden sm:contents">
             <Link href="/ucretsiz-deneme" className={buttonClass("primary", "sm")}>
               Ücretsiz Deneme

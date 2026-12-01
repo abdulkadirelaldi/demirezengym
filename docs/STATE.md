@@ -29,7 +29,7 @@ Not: /blog ve /program-testi LCP (lab) 3.1–3.3s; LCP öğesi yer tutucu siluet
 
 ### Faz 4a — Önizleme (2026-11-29) ✅ yayında
 - Alan adı demirezengym.com henüz ALINMADI (whois: no match). Kullanıcı Metunic hesabından alacak.
-- Ara çözüm: https://demirezen.abdulkadirelaldi.com — Basic Auth + `X-Robots-Tag: noindex` (`deploy/sunucu/nginx-onizleme.conf`).
+- Ara çözüm: https://demirezen.abdulkadirelaldi.com — şifresiz (2026-12-01 Basic Auth kaldırıldı) + `X-Robots-Tag: noindex` (`deploy/sunucu/nginx-onizleme.conf`).
 - askar: /opt/demirezengym kuruldu (.env sırları sunucuda üretildi, APP_URL önizleme adresi), db + uygulama çalışıyor.
 - Seed (NODE_ENV=production, OWNER = kullanıcının e-postası) + `pnpm import:brand` tünelden çalıştırıldı;
   import yerel UPLOAD_DIR'e yazdığı için dosyalar `rsync` ile /opt/demirezengym/uploads'a taşındı (chown 1001).

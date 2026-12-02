@@ -21,12 +21,12 @@ async function Content() {
         <div className="bg-red-gradient relative overflow-hidden rounded-card p-8">
           <GiftIcon size={110} strokeWidth={1} className="pointer-events-none absolute -right-3 -bottom-5 text-white/15" />
           <p className="text-xs font-semibold tracking-widest text-white uppercase">Senin ödülün</p>
-          <p className="mt-2 font-display text-4xl">{r.rewardText}</p>
+          <p className="mt-2 font-display text-3xl">{r.rewardText}</p>
           <p className="mt-5 text-xs font-semibold tracking-widest text-white uppercase">Arkadaşının avantajı</p>
           <p className="mt-1 text-lg">{r.friendText}</p>
         </div>
         <div className="rounded-card border border-ink-700 bg-ink-900 p-6 sm:p-8">
-          <h2 className="mb-5 font-display text-3xl">Linkini paylaş</h2>
+          <h2 className="mb-5 font-display text-2xl">Linkini paylaş</h2>
           <ReferralShare shareUrl={r.shareUrl} code={r.code} firstName={me.firstName} friendText={r.friendText} />
         </div>
       </div>
@@ -34,7 +34,7 @@ async function Content() {
         {stats.map((s) => (
           <div key={s.label} className="rounded-card border border-ink-700 bg-ink-900 p-5">
             <dt className="text-sm text-ink-400">{s.label}</dt>
-            <dd className="mt-1 font-display text-5xl">{s.value}</dd>
+            <dd className="mt-1 font-display text-4xl">{s.value}</dd>
           </div>
         ))}
         <p className="col-span-2 text-xs leading-relaxed text-ink-400">Arkadaşın davet linkinden deneme talebi bırakıp üye olduğunda ödülün kazanılır; ödül salonda teslim edilir.</p>
@@ -47,7 +47,7 @@ export default function ReferralPage() {
   return (
     <div className="space-y-10">
       <div>
-        <h1 className="font-display text-6xl">Arkadaşını getir</h1>
+        <h1 className="font-display text-5xl">Arkadaşını getir</h1>
         <p className="mt-2 text-ink-400">Birlikte antrenman daha keyifli — üstelik ikiniz de kazanırsınız.</p>
       </div>
       <Suspense fallback={<Skeleton className="h-96" />}>

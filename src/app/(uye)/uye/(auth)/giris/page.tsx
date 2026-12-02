@@ -18,7 +18,7 @@ async function Form({ searchParams }: { searchParams: PageProps<"/uye/giris">["s
 export default function LoginPage({ searchParams }: PageProps<"/uye/giris">) {
   return (
     <>
-      <h1 className="font-display text-5xl">Üye girişi</h1>
+      <h1 className="font-display text-4xl">Üye girişi</h1>
       <p className="mt-2 mb-8 text-sm text-ink-400">Salonda kayıtlı telefon numaran ve şifrenle giriş yap.</p>
       <Suspense fallback={<LoginForm />}>
         <Form searchParams={searchParams} />

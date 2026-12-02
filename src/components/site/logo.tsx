@@ -22,7 +22,7 @@ export function Logo({ className, size = "md" }: { className?: string; size?: "s
   return (
     <span className={cx("inline-flex items-center gap-2 text-white", className)}>
       <LogoMark className={size === "lg" ? "h-8 w-auto" : "h-5 w-auto sm:h-6"} />
-      <span className={cx("font-display leading-none tracking-wide [font-style:italic]", text)}>
+      <span className={cx("font-brand leading-none tracking-wide [font-style:italic]", text)}>
         DEMİREZEN <span className="text-red-600">GYM</span>
       </span>
     </span>

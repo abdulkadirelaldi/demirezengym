@@ -13,14 +13,17 @@ Proje sahibi (Kıyı Medya) her altyapı kararını onaylar — yeni ücretli se
 - zod v4 · bcryptjs (cost 12) · sharp (görsel işleme) · react-markdown (ham HTML kapalı) · Resend/SMTP (Yaren'deki `email.ts` kalıbı) · vitest + Playwright (+ @axe-core/playwright).
 - Paket yöneticisi **pnpm**. Yerel DB: `demirezen_dev` (testler: `demirezen_test`), bağlantı `.env`'de.
 
-## Tasarım dili
-Referans: Volta gym şablonu (Pinterest) — **dev, sıkışık, büyük harf başlık ekranı boydan boya kaplar, dekupe sporcu başlığın ÖNÜNDE durur, köşelerde küçük bilgi satırları ("7/24 Açık", "Uzman PT"), sağ altta yüzen cam istatistik kartı ("1.4K+ takipçi/üye" + küçük fotoğraf), solda altta kısa slogan ve pill CTA**. Referanstaki elektrik mavisi yerine **siyah zemin + Demirezen kırmızısı** (logo: siyah zemin, beyaz "DEMİREZEN", kırmızı "GYM", halter/kol ikonu).
-- Renkler: `red-600 #E01E22` ana; `ink-950` zemin; beyaz metin. Açık bölümler `ink-50` zemin + `ink-900` metin (ritim için koyu/açık bölümler dönüşümlü). Gradyanlar yalnızca red/ink ailesinden (`bg-hero`, `bg-red-gradient`, `text-hero-gradient`, `glass` utility'leri hazır).
-- Font: başlık **Anton** (`font-display` utility: büyük harf, sıkı satır), gövde **Inter**. `latin-ext` zorunlu (İ, Ş, Ğ). Büyük harfe çevirirken `toLocaleUpperCase("tr-TR")` kullan ("Demirezen" → "DEMİREZEN", i→İ hatası olmasın).
-- Pill butonlar (rounded-full), `rounded-card` kartlar, ince `ink-700` kenarlıklar, cesur ama temiz; bol hareket yok — sadece ince giriş animasyonları, `prefers-reduced-motion` saygısı.
-- Logo dosyası henüz yok → `src/components/site/logo.tsx` içinde CSS/SVG yazı-logo (beyaz "DEMİREZEN" + kırmızı "GYM", italik-kalın). Dosya gelince değiştirilecek.
-- **Görseller:** Gerçek fotoğraflar panelden yüklenecek. Yokken zarif yer tutucu (kırmızı parıltılı siyah zemin + soyut halter/sporcu siluet SVG'si). Stok insan fotoğrafı ve internetten indirilmiş görsel KULLANMA.
-- Erişilebilirlik: WCAG AA kontrast, klavye gezilebilirliği, görünür focus, anlamlı alt metin, form hataları `aria-describedby`. Mobil öncelikli; 360px'te yatay kaydırma yok.
+## Tasarım dili (2026-12-02 KURUMSAL yeniden tasarım — işletme "kişi değil kurum ön planda" istedi)
+Eski Volta düzeni (dev büyük harf başlık + önünde dekupe kurucu fotoğrafı) KALDIRILDI. Yeni yön: **koyu ama sade, premium spor kulübü**.
+- Renkler aynı: `ink-950` zemin, `red-600 #E01E22` yalnızca vurgu/buton/eyebrow; açık bölümler `ink-50`. Büyük kırmızı bant/gradyan yok (CTA ve test bandı koyu `ink-900`); `bg-hero` parıltısı hafif.
+- Font: başlıklar **Inter** (`font-display`: kalın, normal harf, sıkı aralık, satır 1.12). **Anton yalnızca logoda** (`font-brand`). Bölüm başlığı `text-3xl sm:text-4xl lg:text-5xl`, sayfa başlığı `text-4xl sm:text-5xl lg:text-6xl`.
+- Açılış: arkada geniş görsel (panel "Hero görseli"; şu an hizmet ekipman görseli) + soldan koyu geçiş; solda eyebrow "Atakum · Samsun", başlık, açıklama, 2 CTA; altta ince çizgiyle sade istatistikler.
+- Dev dekor yazılar (DecorText), kayan şerit (marquee), büyük harf başlıklar YOK.
+- **Kurucu Gökhun Demirezen yalnızca /egitmenler'de** (kadronun bir üyesi). Ana sayfa, açılış, hakkımızda, galeri, program testi sonucu kişi göstermez. Galeri menüden çıkarıldı (salon fotoğrafları gelince geri).
+- Pill butonlar, `rounded-card` kartlar, ince `ink-700/800` kenarlıklar; yalnızca ince giriş animasyonları, `prefers-reduced-motion`.
+- Logo dosyası yok → `src/components/site/logo.tsx` yazı-logo (Anton, italik).
+- Görseller: stok insan fotoğrafı YOK. Hizmet/hero görselleri proje sahibinin ilettiği ekipman görselleri (`design-assets/hizmetler/`).
+- Erişilebilirlik: WCAG AA kontrast, klavye, görünür focus, anlamlı alt metin, `aria-describedby`. Mobil öncelikli; 360px'te yatay kaydırma yok.
 
 ## Gerçek bilgiler (Instagram @demirezengym, 2026-11-25)
 - Spor Salonu/Fitness Merkezi. Adres: Körfez, Çilingiroğlu Cd. No:12/A, 55270 Atakum/Samsun.

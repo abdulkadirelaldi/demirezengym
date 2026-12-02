@@ -21,7 +21,7 @@ export default function ClassesPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="font-display text-6xl">Dersler</h1>
+        <h1 className="font-display text-5xl">Dersler</h1>
         <p className="mt-2 text-ink-400">Rezervasyon ders başlangıcından en geç 30 dakika önce yapılır; iptal için en az 2 saat kalmalı.</p>
       </div>
       <Suspense fallback={<Skeleton className="h-[28rem]" />}>

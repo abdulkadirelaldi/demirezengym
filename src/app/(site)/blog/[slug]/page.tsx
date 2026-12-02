@@ -61,7 +61,7 @@ async function PostView({ params }: { params: PageProps<"/blog/[slug]">["params"
             <span aria-hidden="true">·</span>
             {p.authorName}
           </p>
-          <h1 className="mt-5 font-display text-[clamp(2.75rem,7vw,5.5rem)] text-balance">{p.title}</h1>
+          <h1 className="mt-5 font-display text-3xl sm:text-4xl lg:text-5xl text-balance">{p.title}</h1>
           <p className="mt-5 text-lg leading-relaxed text-ink-200">{p.excerpt}</p>
         </Container>
       </header>

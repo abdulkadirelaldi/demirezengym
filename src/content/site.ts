@@ -71,7 +71,7 @@ export const ALL_LINKS = [
   { href: "/program-testi", label: "Sana Uygun Program" },
   { href: "/hesaplayicilar", label: "Hesaplayıcılar" },
   { href: "/donusumler", label: "Dönüşümler" },
-  { href: "/galeri", label: "Galeri" },
+  // Galeri: kurumsal tasarımda kişi fotoğrafları kaldırıldı; salon fotoğrafları gelince geri eklenecek.
   { href: "/blog", label: "Blog" },
   { href: "/iletisim", label: "İletişim" },
 ].filter(salonLink);
@@ -82,7 +82,7 @@ export const LEGAL_LINKS = [
   { href: "/cerez-politikasi", label: "Çerez Politikası" },
 ] as const;
 
-/** Instagram'da yer alan gerçek hizmet listesi — marquee ve veri yokken yedek */
+/** Instagram'da yer alan gerçek hizmet listesi — veri yokken yedek */
 export const SERVICE_NAMES = [
   "Fitness",
   "Vücut Geliştirme",
@@ -96,14 +96,16 @@ export const SERVICE_NAMES = [
 
 /** Hero istatistikleri panelden boş gelirse */
 export const DEFAULT_HERO_STATS: HeroStat[] = [
-  { value: "1.4K+", label: "Topluluk" },
   { value: "7", label: "Branş" },
+  { value: "1:1", label: "Kişisel antrenman" },
+  { value: "1.4K+", label: "Topluluk" },
 ];
 
 export const HERO_DEFAULTS = {
-  title: "DEMİREZEN",
-  tagline: "Gelişimin için kurulmuş salon.",
-  corners: ["Atakum / Samsun", "Uzman PT", "Reformer Pilates"],
+  eyebrow: "Atakum · Samsun",
+  title: "Atakum'da modern antrenman merkezi",
+  tagline:
+    "Fitness, reformer pilates, kişisel antrenman ve sporcu beslenmesi tek çatı altında. Hedefine göre planlanmış, düzenli takip edilen bir program.",
 };
 
 export const GOAL_LABELS: Record<GoalTag, string> = {

@@ -16,7 +16,7 @@ export default function QuizPage() {
       <Container>
         <div className="mx-auto mb-12 max-w-3xl">
           <Eyebrow>Program testi · 6 soru · 1 dakika</Eyebrow>
-          <h1 className="mt-4 font-display text-[clamp(2.75rem,8vw,5.5rem)] text-balance">
+          <h1 className="mt-4 font-display text-3xl sm:text-4xl lg:text-5xl text-balance">
             Sana uygun <span className="text-red-600">programı</span> bul
           </h1>
           <p className="mt-4 text-ink-200">Kişisel bilgi istemiyoruz. Cevaplarına göre haftalık planın ve sana uyan seçenekler anında hazır.</p>

@@ -4,10 +4,9 @@ import { getSiteSettings } from "@/server/queries/public";
 import { Markdown } from "@/components/markdown";
 import { Container, PageHero, Section, SectionHeading } from "@/components/site/section";
 import { CtaBand } from "@/components/site/cta-band";
-import { Marquee } from "@/components/site/marquee";
 import { MediaVideo } from "@/components/site/media";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ADDRESS, SERVICE_NAMES } from "@/content/site";
+import { ADDRESS } from "@/content/site";
 
 export const metadata: Metadata = {
   title: "Hakkımızda",
@@ -49,8 +48,8 @@ async function About() {
             <ul className="grid gap-3 sm:grid-cols-2">
               {PILLARS.map((p) => (
                 <li key={p.n} className="rounded-card bg-ink-950 p-6 text-white">
-                  <span className="font-display text-5xl text-red-600">{p.n}</span>
-                  <p className="mt-4 font-display text-3xl">{p.t}</p>
+                  <span className="font-display text-4xl text-red-600">{p.n}</span>
+                  <p className="mt-4 font-display text-2xl">{p.t}</p>
                   <p className="mt-2 text-sm leading-relaxed text-ink-400">{p.d}</p>
                 </li>
               ))}
@@ -65,8 +64,7 @@ async function About() {
 export default function AboutPage() {
   return (
     <>
-      <PageHero eyebrow="Hakkımızda" title={<>Atakum&apos;un <span className="text-red-600">gelişim</span> salonu</>} description="Körfez, Çilingiroğlu Caddesi'nde; antrenman, beslenme ve takip tek çatı altında." />
-      <Marquee items={SERVICE_NAMES} />
+      <PageHero eyebrow="Hakkımızda" title={<>Atakum&apos;da modern bir <span className="text-red-600">antrenman merkezi</span></>} description="Körfez, Çilingiroğlu Caddesi'nde; antrenman, beslenme ve takip tek çatı altında." />
       <Suspense fallback={<Skeleton className="h-[40rem]" />}>
         <About />
       </Suspense>

@@ -102,7 +102,7 @@ function BmiTab() {
             <>
               <p className="text-sm font-semibold tracking-widest text-red-500 uppercase">Vücut kitle indeksin</p>
               <p className="mt-2 flex items-baseline gap-3">
-                <span className="font-display text-7xl">{nf1.format(r.bmi)}</span>
+                <span className="font-display text-5xl">{nf1.format(r.bmi)}</span>
                 <span className="text-xl font-bold">{r.label}</span>
               </p>
               <BmiScale r={r} />
@@ -148,7 +148,7 @@ function MacroDonut({ r }: { r: CalorieResult }) {
               {p.key}
             </dt>
             <dd className="text-right">
-              <span className="font-display text-2xl">{nf0.format(p.g)}</span>
+              <span className="font-display text-xl">{nf0.format(p.g)}</span>
               <span className="ml-0.5 text-sm font-semibold">g</span>
               <span className="ml-2 text-xs text-ink-400">%{Math.round((p.kcal / total) * 100)}</span>
             </dd>
@@ -188,7 +188,7 @@ function CalorieTab() {
             <>
               <p className="text-sm font-semibold tracking-widest text-red-500 uppercase">Günlük önerilen</p>
               <p className="mt-2 flex items-baseline gap-2">
-                <span className="font-display text-7xl">{nf0.format(r.target)}</span>
+                <span className="font-display text-5xl">{nf0.format(r.target)}</span>
                 <span className="text-xl font-bold">kcal</span>
               </p>
               <ul className="mt-4 flex flex-wrap gap-2 text-sm">
@@ -254,7 +254,7 @@ function OneRmTab() {
             <>
               <p className="text-sm font-semibold tracking-widest text-red-500 uppercase">Tahmini 1RM</p>
               <p className="mt-2 flex items-baseline gap-2">
-                <span className="font-display text-7xl">{nf1.format(r.oneRm)}</span>
+                <span className="font-display text-5xl">{nf1.format(r.oneRm)}</span>
                 <span className="text-xl font-bold">kg</span>
               </p>
               <p className="mt-2 text-sm text-ink-400">
@@ -298,7 +298,7 @@ function ReportForm({ report }: { report: { calculator: CalculatorKind; inputs: 
   }
   return (
     <form action={action} onSubmit={onSubmit} className="relative space-y-5 rounded-card border border-ink-700 bg-ink-950 p-6 sm:p-8">
-      <h3 className="font-display text-3xl">Sonucu e-postana gönderelim</h3>
+      <h3 className="font-display text-2xl">Sonucu e-postana gönderelim</h3>
       <Honeypot />
       <input type="hidden" name="calculator" value={report?.calculator ?? ""} />
       <input type="hidden" name="inputs" value={report ? JSON.stringify(report.inputs) : ""} />

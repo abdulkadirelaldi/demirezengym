@@ -16,7 +16,7 @@ async function Data() {
       <div className="grid gap-10 lg:grid-cols-[1.1fr_1fr]">
         <ProgressForm />
         <section aria-labelledby="gecmis">
-          <h2 id="gecmis" className="mb-5 font-display text-3xl">
+          <h2 id="gecmis" className="mb-5 font-display text-2xl">
             Geçmiş
           </h2>
           <ProgressHistory points={points} />
@@ -30,7 +30,7 @@ export default function ProgressPage() {
   return (
     <div className="space-y-10">
       <div>
-        <h1 className="font-display text-6xl">İlerleme</h1>
+        <h1 className="font-display text-5xl">İlerleme</h1>
         <p className="mt-2 text-ink-400">Ölçümlerini ve fotoğraflarını kaydet; değişimini grafikte gör. Kayıtların yalnızca sana ve eğitmenine görünür.</p>
       </div>
       <Suspense fallback={<Skeleton className="h-96" />}>

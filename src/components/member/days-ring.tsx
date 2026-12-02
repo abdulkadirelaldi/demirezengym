@@ -8,7 +8,7 @@ export function DaysRing({ membership }: { membership: MemberMembership }) {
   if (!membership) {
     return (
       <div className="flex flex-col items-center justify-center rounded-card border border-ink-700 bg-ink-900 p-8 text-center">
-        <p className="font-display text-3xl">Aktif üyelik yok</p>
+        <p className="font-display text-2xl">Aktif üyelik yok</p>
         <p className="mt-2 text-sm text-ink-400">Üyeliğini başlatmak ya da yenilemek için salonla görüş.</p>
       </div>
     );
@@ -28,13 +28,13 @@ export function DaysRing({ membership }: { membership: MemberMembership }) {
           <circle cx="60" cy="60" r={R} fill="none" stroke={low ? "var(--color-red-400)" : "var(--color-red-600)"} strokeWidth="10" strokeLinecap="round" strokeDasharray={`${ratio * C} ${C}`} />
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className="font-display text-5xl leading-none">{membership.daysLeft}</span>
+          <span className="font-display text-4xl leading-none">{membership.daysLeft}</span>
           <span className="text-xs font-semibold text-ink-400 uppercase">gün kaldı</span>
         </div>
       </div>
       <div className="min-w-0">
         <p className="text-xs font-semibold tracking-widest text-red-500 uppercase">{STATUS[membership.status]}</p>
-        <p className="mt-1 font-display text-3xl">{membership.planName}</p>
+        <p className="mt-1 font-display text-2xl">{membership.planName}</p>
         <p className="mt-2 text-sm text-ink-400">
           {formatPlainDate(membership.startsOn)} – {formatPlainDate(membership.endsOn)}
         </p>

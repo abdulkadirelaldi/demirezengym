@@ -40,7 +40,7 @@ export default function TrialPage({ searchParams }: PageProps<"/ucretsiz-deneme"
             <ol className="space-y-4">
               {STEPS.map((s, i) => (
                 <li key={s} className="flex items-center gap-4 rounded-2xl border border-ink-700 bg-ink-900 p-5">
-                  <span className="font-display text-4xl text-red-600">{String(i + 1).padStart(2, "0")}</span>
+                  <span className="font-display text-3xl text-red-600">{String(i + 1).padStart(2, "0")}</span>
                   <span className="font-semibold">{s}</span>
                 </li>
               ))}

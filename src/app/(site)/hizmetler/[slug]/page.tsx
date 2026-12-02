@@ -57,7 +57,7 @@ async function Detail({ params }: { params: PageProps<"/hizmetler/[slug]">["para
                 <ServiceIcon icon={s.icon} size={26} />
               </span>
               <Eyebrow className="mt-6">Hizmet</Eyebrow>
-              <h1 className="mt-4 font-display text-[clamp(3rem,9vw,7rem)] text-balance">{s.title}</h1>
+              <h1 className="mt-4 font-display text-3xl sm:text-4xl lg:text-5xl text-balance">{s.title}</h1>
               <p className="mt-5 max-w-2xl text-lg leading-relaxed text-ink-200">{s.summary}</p>
               {s.tags.length ? (
                 <ul className="mt-6 flex flex-wrap gap-2" aria-label="Uygun hedefler">
@@ -84,7 +84,7 @@ async function Detail({ params }: { params: PageProps<"/hizmetler/[slug]">["para
           </article>
           <aside className="space-y-5 lg:sticky lg:top-28 lg:self-start">
             <div className="rounded-card bg-ink-950 p-6 text-white">
-              <p className="font-display text-3xl">İlk ders ücretsiz</p>
+              <p className="font-display text-2xl">İlk ders ücretsiz</p>
               <p className="mt-2 text-sm leading-relaxed text-ink-200">Deneme gününde {s.title.toLocaleLowerCase("tr-TR")} hakkında eğitmenle konuş, salonu gez.</p>
               <Link href="/ucretsiz-deneme" className={buttonClass("primary", "md", "mt-5 w-full")}>
                 Ücretsiz Deneme <ArrowRightIcon size={17} />

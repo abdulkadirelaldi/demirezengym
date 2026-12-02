@@ -4,13 +4,13 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import {
   getLatestPosts, getPublicSchedule, getPublishedFaqs, getPublishedPlans, getPublishedServices, getPublishedTestimonials,
-  getPublishedTrainers, getPublishedTransformations, getSiteSettings,
+  getPublishedTransformations, getSiteSettings,
 } from "@/server/queries/public";
 import { SITE } from "@/content/site";
 import { Hero } from "@/components/site/home/hero";
 import {
   BlogSection, CalculatorsCard, ContactSection, FaqSection, PlansSection, QuizBand, SchedulePreview, ServicesSection,
-  TestimonialsSection, TrainersSection, TransformationsPreview, ValueStrip,
+  TestimonialsSection, TransformationsPreview, ValueStrip,
 } from "@/components/site/home/sections";
 import { nextDays } from "@/components/site/schedule-days";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -32,9 +32,6 @@ async function Transformations() {
 }
 async function Plans() {
   return <PlansSection plans={await getPublishedPlans()} />;
-}
-async function Trainers() {
-  return <TrainersSection trainers={await getPublishedTrainers()} />;
 }
 async function Schedule() {
   // Kontenjan anlık olduğundan istek anında okunur
@@ -81,9 +78,6 @@ export default function HomePage() {
       </Suspense>
       <Suspense fallback={block("h-[36rem]", true)}>
         <Plans />
-      </Suspense>
-      <Suspense fallback={null}>
-        <Trainers />
       </Suspense>
       {SALON_MODULE_ACTIVE ? (
         <Suspense fallback={block("h-[32rem]", true)}>

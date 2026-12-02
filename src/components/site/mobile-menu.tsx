@@ -68,7 +68,7 @@ export function MobileMenu() {
                   href={l.href}
                   onClick={close}
                   aria-current={active ? "page" : undefined}
-                  className={cx("flex items-center justify-between py-3.5 font-display text-3xl transition-colors", active ? "text-red-500" : "text-white hover:text-red-500")}
+                  className={cx("flex items-center justify-between py-3.5 font-display text-2xl transition-colors", active ? "text-red-500" : "text-white hover:text-red-500")}
                 >
                   {l.label}
                   <ArrowUpRightIcon size={20} className="text-ink-400" />

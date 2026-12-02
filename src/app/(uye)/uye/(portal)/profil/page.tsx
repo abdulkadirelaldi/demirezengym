@@ -11,7 +11,7 @@ async function Content() {
   return (
     <div className="grid gap-8 lg:grid-cols-2">
       <section aria-labelledby="bilgiler" className="rounded-card border border-ink-700 bg-ink-900 p-6 sm:p-8">
-        <h2 id="bilgiler" className="font-display text-3xl">
+        <h2 id="bilgiler" className="font-display text-2xl">
           Bilgilerin
         </h2>
         <dl className="mt-5 mb-8 grid gap-3 text-sm">
@@ -30,7 +30,7 @@ async function Content() {
         <ProfileForm email={me.email} goals={me.goals} />
       </section>
       <section aria-labelledby="sifre" className="rounded-card border border-ink-700 bg-ink-900 p-6 sm:p-8">
-        <h2 id="sifre" className="mb-6 font-display text-3xl">
+        <h2 id="sifre" className="mb-6 font-display text-2xl">
           Şifre değiştir
         </h2>
         <PasswordForm />
@@ -42,7 +42,7 @@ async function Content() {
 export default function ProfilePage() {
   return (
     <div className="space-y-10">
-      <h1 className="font-display text-6xl">Profil</h1>
+      <h1 className="font-display text-5xl">Profil</h1>
       <Suspense fallback={<Skeleton className="h-96" />}>
         <Content />
       </Suspense>

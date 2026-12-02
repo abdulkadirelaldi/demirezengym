@@ -14,7 +14,7 @@ async function Content({ params }: { params: PageProps<"/uye/sifre-sifirla/[toke
   if (!res.valid) {
     return (
       <>
-        <h1 className="font-display text-4xl">Bağlantı geçersiz</h1>
+        <h1 className="font-display text-3xl">Bağlantı geçersiz</h1>
         <p className="mt-3 text-ink-200">Sıfırlama bağlantısının süresi (1 saat) dolmuş ya da kullanılmış olabilir.</p>
         <Link href="/uye/sifremi-unuttum" className={buttonClass("primary", "md", "mt-8")}>
           Yeni bağlantı iste
@@ -24,7 +24,7 @@ async function Content({ params }: { params: PageProps<"/uye/sifre-sifirla/[toke
   }
   return (
     <>
-      <h1 className="font-display text-5xl">Yeni şifre</h1>
+      <h1 className="font-display text-4xl">Yeni şifre</h1>
       <p className="mt-2 mb-8 text-sm text-ink-400">Şifreni değiştirdiğinde diğer cihazlardaki oturumların kapatılır.</p>
       <ResetForm token={token} />
     </>

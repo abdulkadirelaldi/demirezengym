@@ -15,7 +15,6 @@ const STATIC: { path: string; priority: number; changeFrequency: Freq }[] = [
   { path: "/egitmenler", priority: 0.7, changeFrequency: "monthly" },
   { path: "/donusumler", priority: 0.7, changeFrequency: "weekly" },
   { path: "/hakkimizda", priority: 0.7, changeFrequency: "monthly" },
-  { path: "/galeri", priority: 0.6, changeFrequency: "weekly" },
   { path: "/blog", priority: 0.7, changeFrequency: "weekly" },
   { path: "/iletisim", priority: 0.7, changeFrequency: "yearly" },
   { path: "/kvkk", priority: 0.2, changeFrequency: "yearly" },

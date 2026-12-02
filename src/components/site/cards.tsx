@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { DecorText } from "./section";
 import type { PostListItem, ServiceListItem, TestimonialItem, TrainerListItem } from "@/server/queries/types";
 import { Badge } from "@/components/ui/badge";
 import { ArrowUpRightIcon, InstagramIcon, QuoteIcon, StarIcon } from "@/components/ui/icons";
@@ -10,7 +9,7 @@ import { ServiceIcon } from "./service-icon";
 
 export type HeadingLevel = 2 | 3;
 
-export function ServiceCard({ service, index, level = 3 }: { service: ServiceListItem; index?: number; level?: HeadingLevel }) {
+export function ServiceCard({ service, level = 3 }: { service: ServiceListItem; level?: HeadingLevel }) {
   const H = `h${level}` as const;
   return (
     <Link
@@ -24,15 +23,12 @@ export function ServiceCard({ service, index, level = 3 }: { service: ServiceLis
           <MediaPlaceholder className="size-full" />
         )}
         <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-ink-900 via-ink-900/20 to-transparent" />
-        {index !== undefined ? (
-          <DecorText text={String(index + 1).padStart(2, "0")} className="absolute top-4 left-5 font-display text-5xl text-white/25" />
-        ) : null}
         <span className="absolute right-4 bottom-4 inline-flex size-12 items-center justify-center rounded-full bg-red-600 text-white shadow-glow">
           <ServiceIcon icon={service.icon} size={22} />
         </span>
       </div>
       <div className="flex flex-1 flex-col p-6">
-        <H className="font-display text-3xl">{service.title}</H>
+        <H className="font-display text-2xl">{service.title}</H>
         <p className="mt-3 flex-1 text-sm leading-relaxed text-ink-400">{service.summary}</p>
         <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-red-500">
           İncele
@@ -54,13 +50,13 @@ export function TrainerCard({ trainer, level = 3 }: { trainer: TrainerListItem; 
             <MediaImage media={trainer.photo} alt={trainer.photo.alt || trainer.name} sizes="(min-width: 1024px) 300px, 50vw" className="size-full object-cover transition-transform duration-700 group-hover:scale-105" />
           ) : (
             <div className="bg-hero flex size-full items-center justify-center">
-              <DecorText text={initials(trainer.name)} className="font-display text-8xl text-white/15" />
+              <span aria-hidden="true" className="font-display text-5xl text-white/20">{initials(trainer.name)}</span>
             </div>
           )}
           <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-ink-950 via-ink-950/10 to-transparent" />
         </div>
         <div className="absolute inset-x-0 bottom-0 p-5">
-          <H className="font-display text-3xl">{trainer.name}</H>
+          <H className="font-display text-2xl">{trainer.name}</H>
           <p className="mt-1 text-sm text-ink-200">{trainer.title}</p>
           {trainer.specialties.length ? (
             <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Uzmanlıklar">

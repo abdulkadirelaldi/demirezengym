@@ -67,7 +67,7 @@ export function SectionHeading({
     <div className={cx("mb-12 flex flex-col gap-6 sm:mb-16", align === "center" ? "items-center text-center" : "md:flex-row md:items-end md:justify-between", className)}>
       <div className={cx("max-w-2xl", align === "center" && "mx-auto")}>
         {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
-        <h2 id={id} className="mt-4 font-display text-5xl text-balance sm:text-6xl lg:text-7xl">
+        <h2 id={id} className="mt-4 font-display text-3xl text-balance sm:text-4xl lg:text-5xl">
           {title}
         </h2>
         {description ? <p className="mt-5 text-base leading-relaxed text-current/70 sm:text-lg">{description}</p> : null}
@@ -77,7 +77,7 @@ export function SectionHeading({
   );
 }
 
-/** İç sayfa başlığı: koyu zemin + kırmızı parıltı + dev başlık */
+/** İç sayfa başlığı: koyu zemin + hafif kırmızı parıltı + sade başlık */
 export function PageHero({
   eyebrow,
   title,
@@ -94,7 +94,7 @@ export function PageHero({
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-b from-transparent to-ink-950" />
       <Container className="relative">
         {eyebrow ? <Eyebrow className="dg-rise">{eyebrow}</Eyebrow> : null}
-        <h1 className="dg-rise mt-5 max-w-5xl font-display text-[clamp(3rem,10vw,8rem)] text-balance" style={{ "--d": "60ms" } as CSSProperties}>
+        <h1 className="dg-rise mt-5 max-w-4xl font-display text-4xl text-balance sm:text-5xl lg:text-6xl" style={{ "--d": "60ms" } as CSSProperties}>
           {title}
         </h1>
         {description ? (
@@ -123,6 +123,3 @@ export function EmptyState({ title, children, action, className }: { title: stri
  * Dekoratif büyük yazı (arka plan "DEMİREZEN", "?" vb.). Metin DOM'da değil CSS ::before içeriğinde çizilir;
  * böylece ekran okuyucular ve axe kontrast denetimi bunu metin olarak değerlendirmez.
  */
-export function DecorText({ text, className }: { text: string; className?: string }) {
-  return <span aria-hidden="true" data-text={text} className={cx("pointer-events-none select-none before:content-[attr(data-text)]", className)} />;
-}

@@ -98,7 +98,7 @@ export default function ContactPage() {
             <Info />
           </Suspense>
           <div className="rounded-card border border-ink-700 bg-ink-900 p-6 sm:p-10">
-            <h2 className="mb-6 font-display text-4xl">Mesaj gönder</h2>
+            <h2 className="mb-6 font-display text-3xl">Mesaj gönder</h2>
             <ContactForm />
           </div>
         </Container>

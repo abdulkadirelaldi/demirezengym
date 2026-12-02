@@ -14,7 +14,7 @@ async function Content({ params }: { params: PageProps<"/uye/davet/[token]">["pa
   if (!res.valid) {
     return (
       <>
-        <h1 className="font-display text-4xl">Bağlantı geçersiz</h1>
+        <h1 className="font-display text-3xl">Bağlantı geçersiz</h1>
         <p className="mt-3 text-ink-200">Davet bağlantısının süresi dolmuş ya da daha önce kullanılmış olabilir. Yeni bir bağlantı için salonla iletişime geç.</p>
         <Link href="/uye/giris" className={buttonClass("primary", "md", "mt-8")}>
           Girişe git
@@ -24,7 +24,7 @@ async function Content({ params }: { params: PageProps<"/uye/davet/[token]">["pa
   }
   return (
     <>
-      <h1 className="font-display text-5xl">Hoş geldin{res.firstName ? `, ${res.firstName}` : ""}!</h1>
+      <h1 className="font-display text-4xl">Hoş geldin{res.firstName ? `, ${res.firstName}` : ""}!</h1>
       <p className="mt-2 mb-8 text-sm text-ink-400">Üye portalı için bir şifre belirle. Sonraki girişlerde telefon numaran ve bu şifreyi kullanacaksın.</p>
       <InviteForm token={token} />
     </>

@@ -29,7 +29,9 @@
   --color-ink-50: #f6f6f7; /* açık bölüm zemini */
 
   --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-heading), Impact, ui-sans-serif, sans-serif;
+  /* 2026-12-02 kurumsal yeniden tasarım: başlıklar Inter (sade, normal harf); Anton yalnızca logoda (font-brand). */
+  --font-display: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-brand: var(--font-heading), Impact, ui-sans-serif, sans-serif;
 
   --radius-card: 1.25rem;
   --shadow-glow: 0 20px 60px -15px rgb(224 30 34 / 0.45);
@@ -68,26 +70,28 @@
   }
 }
 
-/* Dev, sıkışık, büyük harf başlık (Anton) — "BUILD FASTER" tarzı hero yazısı */
+/* Kurumsal başlık: Inter, kalın, normal harf, hafif sıkı aralık. (Eski Anton/büyük harf düzeni 2026-12-02'de kaldırıldı.) */
 @utility font-display {
   font-family: var(--font-display);
+  font-weight: 650;
+  letter-spacing: -0.025em;
+  line-height: 1.12;
+  /* text-5xl vb. boyut sınıfları satır aralığını var(--tw-leading, 1) ile verir; değişken olmadan 1.0'a döner. */
+  --tw-leading: 1.12;
+}
+
+/* Logo yazısı (Anton, büyük harf) — yalnızca logo.tsx */
+@utility font-brand {
+  font-family: var(--font-brand);
   text-transform: uppercase;
-  /* Negatif aralıkta Anton'da "1.4K+" gibi yazılarda K ile + birbirine yapışıyordu. */
   letter-spacing: 0.02em;
-  /* 1.15 altına İNMEYİN: Anton'da Türkçe büyük harflerin işaretleri (İ noktası, Ç/Ş çengeli, Ğ/Ö/Ü)
-     yüksek/derin; 0.88'de alt satırın İ noktası üst satıra, Ç çengeli alt satıra giriyordu. Tek satırlık
-     dev yazılarda (hero, sayılar) bileşen kendi `leading-*` değerini verebilir. */
-  line-height: 1.15;
-  /* `text-5xl` vb. boyut sınıfları satır aralığını `var(--tw-leading, <varsayılan 1>)` ile verir ve bu
-     utility'den sonra gelir; değişkeni de ayarlamazsak 1.0'a geri dönülür. Açık `leading-*` sınıfı yine kazanır. */
-  --tw-leading: 1.15;
 }
 
 /* Hero zemini: siyahtan merkezde kırmızı parıltıya (referanstaki elektrik mavi yerine) */
 @utility bg-hero {
   background-color: var(--color-ink-950);
   background-image:
-    radial-gradient(70% 60% at 50% 55%, rgb(224 30 34 / 0.55) 0%, rgb(188 21 25 / 0.25) 40%, transparent 72%),
+    radial-gradient(60% 55% at 85% 10%, rgb(224 30 34 / 0.22) 0%, rgb(188 21 25 / 0.08) 45%, transparent 75%),
     linear-gradient(180deg, var(--color-ink-950) 0%, var(--color-ink-900) 100%);
 }
 

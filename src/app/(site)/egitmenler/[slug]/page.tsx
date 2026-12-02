@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getPublishedTrainers, getTrainerBySlug } from "@/server/queries/public";
 import { Markdown } from "@/components/markdown";
-import { Container, DecorText, Eyebrow } from "@/components/site/section";
+import { Container, Eyebrow } from "@/components/site/section";
 import { JsonLd } from "@/components/site/json-ld";
 import { CtaBand } from "@/components/site/cta-band";
 import { MediaImage } from "@/components/site/media";
@@ -46,13 +46,13 @@ async function Detail({ params }: { params: PageProps<"/egitmenler/[slug]">["par
               <MediaImage media={t.photo} alt={t.photo.alt || t.name} priority sizes="(min-width: 1024px) 416px, 100vw" className="aspect-[3/4] w-full object-cover" />
             ) : (
               <div className="bg-hero flex aspect-[3/4] items-center justify-center">
-                <DecorText text={initials(t.name)} className="font-display text-9xl text-white/15" />
+                <span aria-hidden="true" className="font-display text-5xl text-white/20">{initials(t.name)}</span>
               </div>
             )}
           </div>
           <div>
             <Eyebrow>{t.title}</Eyebrow>
-            <h1 className="mt-4 font-display text-[clamp(3rem,8vw,6.5rem)]">{t.name}</h1>
+            <h1 className="mt-4 font-display text-3xl sm:text-4xl lg:text-5xl">{t.name}</h1>
             {t.specialties.length ? (
               <ul className="mt-6 flex flex-wrap gap-2" aria-label="Uzmanlıklar">
                 {t.specialties.map((s) => (

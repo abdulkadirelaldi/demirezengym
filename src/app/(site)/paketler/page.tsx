@@ -26,7 +26,7 @@ async function List() {
   if (!plans.length) {
     return (
       <div className="mx-auto max-w-2xl rounded-card border border-ink-200 bg-white p-10 text-center">
-        <p className="font-display text-5xl">Fiyat için arayın</p>
+        <p className="font-display text-4xl">Fiyat için arayın</p>
         <p className="mt-4 text-ink-700">Güncel paketler yakında burada listelenecek. Şimdilik bilgi almak için deneme formunu doldurabilir ya da bizi arayabilirsin.</p>
         <Link href="/ucretsiz-deneme" className={buttonClass("primary", "lg", "mt-7")}>
           Bilgi al
@@ -59,7 +59,7 @@ export default function PlansPage() {
       </Section>
       <Section tone="dark">
         <Container className="max-w-4xl">
-          <h2 className="mb-8 font-display text-5xl">Sık sorulanlar</h2>
+          <h2 className="mb-8 font-display text-4xl">Sık sorulanlar</h2>
           <FaqList faqs={PLAN_FAQ} />
         </Container>
       </Section>

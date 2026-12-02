@@ -98,7 +98,7 @@ export function ScheduleView<T extends PublicClassSession>({
         {days.map((d) => (
           <section key={d.key} aria-label={`${d.weekday} ${d.date}`} className="min-w-0">
             <h3 className="mb-3 border-b border-current/12 pb-3">
-              <span className="block font-display text-2xl">{d.weekday}</span>
+              <span className="block font-display text-xl">{d.weekday}</span>
               <span className="text-xs font-medium text-current/75">{d.date}</span>
             </h3>
             {list(d.key)}

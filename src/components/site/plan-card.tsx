@@ -22,11 +22,11 @@ export function PlanCard({ plan, level = 3 }: { plan: PlanItem; level?: 2 | 3 })
         </span>
       ) : null}
       <p className={cx("text-xs font-semibold tracking-[0.2em] uppercase", f ? "text-white" : "text-red-500 [.surface-light_&]:text-red-700")}>{PERIOD_LABELS[plan.period]}</p>
-      <H className="mt-3 font-display text-4xl">{plan.name}</H>
+      <H className="mt-3 font-display text-3xl">{plan.name}</H>
       <div className="mt-6 min-h-16">
         {plan.priceKurus !== null ? (
           <p className="flex flex-wrap items-baseline gap-x-3">
-            <span className="font-display text-5xl">{formatPrice(plan.priceKurus)}</span>
+            <span className="font-display text-4xl">{formatPrice(plan.priceKurus)}</span>
             {plan.oldPriceKurus && plan.oldPriceKurus > plan.priceKurus ? (
               <s className={cx("text-lg", f ? "text-white" : "text-current/75")}>
                 <span className="sr-only">Eski fiyat: </span>
@@ -35,7 +35,7 @@ export function PlanCard({ plan, level = 3 }: { plan: PlanItem; level?: 2 | 3 })
             ) : null}
           </p>
         ) : (
-          <p className="font-display text-4xl">Fiyat için arayın</p>
+          <p className="font-display text-3xl">Fiyat için arayın</p>
         )}
         {plan.period !== "SESSION_PACK" ? (
           <p className={cx("mt-1 text-sm", f ? "text-white" : "text-current/75")}>{plan.durationDays} gün geçerli</p>

@@ -1,16 +1,15 @@
 // Ana sayfa bölümleri. Veri yoksa bölüm gizlenir ya da zarif boş durum gösterir — sayfa asla kırılmaz.
 import Link from "next/link";
 import type {
-  FaqItem, PlanItem, PostListItem, PublicClassSession, PublicSettings, ServiceListItem, TestimonialItem, TrainerListItem,
+  FaqItem, PlanItem, PostListItem, PublicClassSession, PublicSettings, ServiceListItem, TestimonialItem,
   TransformationItem,
 } from "@/server/queries/types";
 import { buttonClass } from "@/components/ui/button";
 import { ArrowRightIcon, ArrowUpRightIcon, CalculatorIcon, ChevronDownIcon, ClockIcon, MapPinIcon, PhoneIcon, TargetIcon } from "@/components/ui/icons";
 import { ADDRESS, DEFAULT_FAQS, SERVICE_NAMES } from "@/content/site";
-import { Container, DecorText, Section, SectionHeading } from "../section";
-import { PostCard, ServiceCard, TestimonialCard, TrainerCard } from "../cards";
+import { Container, Section, SectionHeading } from "../section";
+import { PostCard, ServiceCard, TestimonialCard } from "../cards";
 import { PlanCard } from "../plan-card";
-import { Marquee } from "../marquee";
 import { BeforeAfter } from "../before-after";
 import { ScheduleView, type ScheduleDay } from "../schedule-view";
 import { LeadForm } from "../forms/lead-form";
@@ -22,7 +21,7 @@ export function ValueStrip() {
     <>
       <Section tone="dark" className="py-16! sm:py-24!">
         <Container className="grid gap-10 lg:grid-cols-[1.2fr_1fr] lg:items-end">
-          <p className="font-display text-4xl text-balance sm:text-6xl">
+          <p className="font-display text-3xl text-balance sm:text-5xl">
             Antrenman, beslenme ve takip <span className="text-red-600">tek çatı altında.</span>
           </p>
           <div className="space-y-5 text-ink-200">
@@ -36,7 +35,6 @@ export function ValueStrip() {
           </div>
         </Container>
       </Section>
-      <Marquee items={SERVICE_NAMES} />
     </>
   );
 }
@@ -58,16 +56,16 @@ export function ServicesSection({ services }: { services: ServiceListItem[] }) {
         />
         {services.length ? (
           <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {services.slice(0, 6).map((s, i) => (
+            {services.slice(0, 6).map((s) => (
               <li key={s.id}>
-                <ServiceCard service={s} index={i} />
+                <ServiceCard service={s} />
               </li>
             ))}
           </ul>
         ) : (
           <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {SERVICE_NAMES.map((n) => (
-              <li key={n} className="flex items-center gap-3 rounded-card border border-ink-200 bg-white p-5 font-display text-2xl text-ink-900">
+              <li key={n} className="flex items-center gap-3 rounded-card border border-ink-200 bg-white p-5 font-display text-xl text-ink-900">
                 <span className="inline-flex size-10 items-center justify-center rounded-full bg-red-600 text-white">
                   <DumbbellIcon size={18} />
                 </span>
@@ -83,20 +81,19 @@ export function ServicesSection({ services }: { services: ServiceListItem[] }) {
 
 export function QuizBand() {
   return (
-    <section aria-labelledby="test-bandi" className="bg-red-gradient relative overflow-hidden py-20 text-white sm:py-24">
-      <DecorText text="?" className="absolute -right-10 -bottom-16 font-display text-[16rem] leading-none text-white/10 sm:text-[22rem]" />
+    <section aria-labelledby="test-bandi" className="relative overflow-hidden border-y border-ink-800 bg-ink-900 py-20 text-white sm:py-24">
       <Container className="relative grid gap-10 lg:grid-cols-[1.4fr_1fr] lg:items-center">
         <div>
-          <p className="text-xs font-semibold tracking-[0.22em] text-white uppercase">6 soru · 1 dakika · kişisel veri yok</p>
-          <h2 id="test-bandi" className="mt-4 font-display text-5xl text-balance sm:text-7xl">
+          <p className="text-xs font-semibold tracking-[0.22em] text-red-500 uppercase">6 soru · 1 dakika · kişisel veri yok</p>
+          <h2 id="test-bandi" className="mt-4 font-display text-4xl text-balance sm:text-5xl">
             Sana uygun programı birlikte bulalım
           </h2>
-          <p className="mt-5 max-w-xl text-lg leading-relaxed text-white">
+          <p className="mt-5 max-w-xl text-lg leading-relaxed text-ink-200">
             Hedefini, seviyeni ve haftada kaç gün ayırabileceğini seç; haftalık planın, sana uyan hizmetler ve paketler anında karşına çıksın.
           </p>
         </div>
         <div className="flex flex-col gap-3 sm:flex-row lg:flex-col lg:items-end">
-          <Link href="/program-testi" className={buttonClass("secondary", "lg")}>
+          <Link href="/program-testi" className={buttonClass("primary", "lg")}>
             <TargetIcon size={18} />
             Teste başla
           </Link>
@@ -130,7 +127,7 @@ export function TransformationsPreview({ items }: { items: TransformationItem[] 
         <div className="grid gap-8 lg:grid-cols-[1.3fr_1fr] lg:items-center">
           <BeforeAfter item={first} />
           <div>
-            <h3 className="font-display text-4xl">{first.headline}</h3>
+            <h3 className="font-display text-3xl">{first.headline}</h3>
             <p className="mt-2 text-sm text-ink-400">
               {first.displayName}
               {first.durationWeeks ? ` · ${first.durationWeeks} hafta` : ""}
@@ -169,40 +166,13 @@ export function PlansSection({ plans }: { plans: PlanItem[] }) {
           </ul>
         ) : (
           <div className="rounded-card border border-ink-200 bg-white p-8 text-center sm:p-12">
-            <p className="font-display text-4xl text-ink-900">Fiyat için arayın</p>
+            <p className="font-display text-3xl text-ink-900">Fiyat için arayın</p>
             <p className="mx-auto mt-3 max-w-md text-ink-700">Güncel üyelik seçenekleri yakında burada. Şimdilik bilgi almak için deneme formunu doldurabilirsin.</p>
             <Link href="/ucretsiz-deneme" className={buttonClass("primary", "md", "mt-6")}>
               Bilgi al
             </Link>
           </div>
         )}
-      </Container>
-    </Section>
-  );
-}
-
-export function TrainersSection({ trainers }: { trainers: TrainerListItem[] }) {
-  if (!trainers.length) return null;
-  return (
-    <Section tone="dark" labelledBy="egitmen-baslik">
-      <Container>
-        <SectionHeading
-          id="egitmen-baslik"
-          eyebrow="Eğitmenler"
-          title={<>Yanında <span className="text-red-600">bir ekip</span></>}
-          action={
-            <Link href="/egitmenler" className={buttonClass("outline", "md", "text-white")}>
-              Tüm eğitmenler <ArrowUpRightIcon size={17} />
-            </Link>
-          }
-        />
-        <ul className="grid grid-cols-1 gap-5 min-[480px]:grid-cols-2 lg:grid-cols-4">
-          {trainers.slice(0, 4).map((t) => (
-            <li key={t.id}>
-              <TrainerCard trainer={t} />
-            </li>
-          ))}
-        </ul>
       </Container>
     </Section>
   );
@@ -270,7 +240,7 @@ export function CalculatorsCard() {
         <div className="grid gap-8 overflow-hidden rounded-card bg-ink-950 p-8 text-white sm:p-12 lg:grid-cols-[1fr_1.2fr] lg:items-center">
           <div>
             <p className="text-xs font-semibold tracking-[0.22em] text-red-500 uppercase">Ücretsiz araçlar</p>
-            <h2 id="hesap-baslik" className="mt-4 font-display text-5xl sm:text-6xl">
+            <h2 id="hesap-baslik" className="mt-4 font-display text-4xl sm:text-5xl">
               Rakamlarını bil
             </h2>
             <p className="mt-4 max-w-md text-ink-200">Anında hesapla, istersen sonucu e-postana gönder.</p>
@@ -282,7 +252,7 @@ export function CalculatorsCard() {
             {items.map((i) => (
               <li key={i.t} className="rounded-2xl border border-ink-700 bg-ink-900 p-5">
                 <CalculatorIcon size={22} className="text-red-500" />
-                <p className="mt-4 font-display text-3xl">{i.t}</p>
+                <p className="mt-4 font-display text-2xl">{i.t}</p>
                 <p className="mt-1 text-sm text-ink-400">{i.d}</p>
               </li>
             ))}
@@ -399,7 +369,7 @@ export function ContactSection({ settings }: { settings: PublicSettings }) {
             ) : (
               <a href={ADDRESS.mapsSearchUrl} target="_blank" rel="noopener noreferrer" className="bg-hero group flex aspect-[16/9] flex-col items-center justify-center gap-3 text-center">
                 <MapPinIcon size={36} className="text-red-500" />
-                <span className="font-display text-3xl">Haritada aç</span>
+                <span className="font-display text-2xl">Haritada aç</span>
                 <span className="text-sm text-ink-200">Körfez, Atakum / Samsun</span>
               </a>
             )}

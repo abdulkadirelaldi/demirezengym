@@ -27,7 +27,7 @@ async function Week() {
   if (!sessions.length) {
     return (
       <div className="rounded-card border border-dashed border-ink-200 bg-white p-10 text-center">
-        <p className="font-display text-4xl">Program hazırlanıyor</p>
+        <p className="font-display text-3xl">Program hazırlanıyor</p>
         <p className="mx-auto mt-3 max-w-md text-ink-700">Bu hafta için grup dersi programı henüz yayınlanmadı. Güncel saatler için bizi arayabilir ya da WhatsApp&apos;tan yazabilirsin.</p>
       </div>
     );

@@ -13,7 +13,7 @@ async function Lists() {
   return (
     <>
       <section aria-labelledby="gelecek">
-        <h2 id="gelecek" className="mb-5 font-display text-3xl">
+        <h2 id="gelecek" className="mb-5 font-display text-2xl">
           Yaklaşan
         </h2>
         {upcoming.length ? (
@@ -29,7 +29,7 @@ async function Lists() {
       </section>
       {past.length ? (
         <section aria-labelledby="gecmis">
-          <h2 id="gecmis" className="mb-5 font-display text-3xl">
+          <h2 id="gecmis" className="mb-5 font-display text-2xl">
             Son 30 gün
           </h2>
           <BookingList items={past} past />
@@ -42,7 +42,7 @@ async function Lists() {
 export default function BookingsPage() {
   return (
     <div className="space-y-10">
-      <h1 className="font-display text-6xl">Rezervasyonlarım</h1>
+      <h1 className="font-display text-5xl">Rezervasyonlarım</h1>
       <Suspense fallback={<Skeleton className="h-80" />}>
         <Lists />
       </Suspense>

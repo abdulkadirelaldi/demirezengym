@@ -71,7 +71,7 @@ export function Modal({ open, onClose, title, description, children, variant = "
         >
           <div className="mb-5 flex items-start justify-between gap-4">
             <div>
-              <h2 id={titleId} className="font-display text-2xl text-white sm:text-3xl">
+              <h2 id={titleId} className="font-display text-xl text-white sm:text-2xl">
                 {title}
               </h2>
               {description ? (

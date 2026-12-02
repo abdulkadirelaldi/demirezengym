@@ -66,7 +66,7 @@ export function BookingList({ items, past = false }: { items: MemberBookableSess
           <div className="flex items-center gap-5">
             <div className="w-20 shrink-0 text-center">
               <p className="text-xs font-semibold text-red-500 uppercase">{formatWeekday(s.startsAt)}</p>
-              <p className="font-display text-3xl">{formatDateShort(s.startsAt)}</p>
+              <p className="font-display text-2xl">{formatDateShort(s.startsAt)}</p>
             </div>
             <div>
               <p className="font-bold">{s.classTypeName}</p>

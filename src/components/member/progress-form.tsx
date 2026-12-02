@@ -73,7 +73,7 @@ export function ProgressForm() {
       }}
       className="space-y-5 rounded-card border border-ink-700 bg-ink-900 p-6 sm:p-8"
     >
-      <h2 className="font-display text-3xl">Yeni ölçüm ekle</h2>
+      <h2 className="font-display text-2xl">Yeni ölçüm ekle</h2>
       {state ? <FormAlert ok={state.ok} message={state.message ?? (state.ok ? "Kaydedildi." : "Lütfen işaretli alanları kontrol et.")} /> : null}
       <Input ref={dateRef} label="Tarih" name="recordedOn" type="date" defaultValue={v.recordedOn} errors={fe?.recordedOn} />
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">

@@ -71,32 +71,6 @@ async function main() {
   const ids: Record<string, string> = {};
   for (const a of ASSETS) ids[a.key] = await importAsset(a);
 
-  // Hero + hakkımızda (yalnızca Instagram biyografisindeki doğrulanabilir bilgiler)
-  await db.siteSettings.upsert({
-    where: { id: "singleton" },
-    create: { id: "singleton" },
-    update: {},
-  });
-  await db.siteSettings.update({
-    where: { id: "singleton" },
-    data: {
-      heroImageId: ids.hero,
-      heroStats: [
-        { value: "2021", label: "Türkiye Şampiyonu" },
-        { value: "7", label: "Branş" },
-        { value: "1.4K+", label: "Topluluk" },
-      ] satisfies Prisma.InputJsonValue,
-      aboutTitle: "Şampiyonun kurduğu salon",
-      aboutBody: [
-        "Demirezen Gym, **2021 Türkiye Vücut Geliştirme Şampiyonu (100 kg)** Gökhun Demirezen tarafından kuruldu.",
-        "",
-        "Gaziosmanpaşa Üniversitesi Spor Bilimleri Fakültesi mezunu olan Gökhun Demirezen, **3. Kademe Vücut Geliştirme ve Fitness Antrenörü** ve **3. Kademe Güreş Antrenörü** belgelerine sahip. Sahnede kazandığı disiplini, Atakum'daki salonunda her seviyeden sporcuya aktarıyor.",
-        "",
-        "Fitness, vücut geliştirme, reformer pilates, crossfit, müsabaka hazırlığı, fizyoterapi ve sporcu beslenmesi tek çatı altında. Amacımız basit: hedefine uygun bir planla, doğru teknikle ve sürdürülebilir şekilde gelişmeni sağlamak.",
-      ].join("\n"),
-    },
-  });
-
   // Gerçek kurucu/baş antrenör profili
   await db.trainer.upsert({
     where: { slug: "gokhun-demirezen" },
@@ -119,15 +93,11 @@ async function main() {
   // Uydurma isim göstermemek için yer tutucu eğitmenleri yayından kaldır (silinmez; panelden düzenlenip açılabilir)
   const hidden = await db.trainer.updateMany({ where: { slug: { startsWith: "egitmen-" }, isPublished: true }, data: { isPublished: false } });
 
-  // Galeri
-  let added = 0;
-  for (const [i, g] of GALLERY.entries()) {
-    const mediaId = ids[g.key];
-    const exists = await db.galleryItem.findFirst({ where: { mediaId }, select: { id: true } });
-    if (exists) continue;
-    await db.galleryItem.create({ data: { mediaId, caption: g.caption, category: g.category, sortOrder: i * 10 } });
-    added++;
-  }
+  // Galeri: kurumsal tasarımda (2026-12-02) kişi fotoğrafları galeride yok → kurucu fotoğraflarından oluşan
+  // öğeler YAYINDAN KALDIRILIR (silinmez; panelden geri açılabilir). Yeni galeri öğesi eklenmez.
+  const founderMedia = GALLERY.map((g) => ids[g.key]);
+  const unpublished = await db.galleryItem.updateMany({ where: { mediaId: { in: founderMedia }, isPublished: true }, data: { isPublished: false } });
+
   // Hizmet kapakları (yalnızca mevcut hizmetlere; slug yoksa atlanır)
   let covers = 0;
   for (const a of SERVICE_COVERS) {
@@ -143,17 +113,44 @@ async function main() {
   }
 
   // Blog kapakları: elimizdeki uygun görseller (yalnızca kapağı boş yazılara). Anahtar = medya anahtarı.
+  const coverOf = async (key: string) => importAsset(SERVICE_COVERS.find((a) => a.key === key)!);
   const POST_COVERS: Record<string, string> = {
-    "yeni-baslayanlar-icin-ilk-4-hafta": ids["blog-salon"], // salon içi, yatay kesit (gokhun_10'un üstü)
-    "reformer-pilates-kimler-icin-uygun": await importAsset(SERVICE_COVERS.find((a) => a.key === "reformer-pilates")!),
+    "yeni-baslayanlar-icin-ilk-4-hafta": await coverOf("fitness"),
+    "reformer-pilates-kimler-icin-uygun": await coverOf("reformer-pilates"),
   };
   let postCovers = 0;
   for (const [slug, coverId] of Object.entries(POST_COVERS)) {
-    const r = await db.post.updateMany({ where: { slug, coverId: null }, data: { coverId } });
+    // Boş kapak ya da eski kurucu fotoğrafı (blog-salon) ise değiştir; panelden seçilmiş başka kapağa dokunma.
+    const r = await db.post.updateMany({ where: { slug, OR: [{ coverId: null }, { coverId: ids["blog-salon"] }] }, data: { coverId } });
     postCovers += r.count;
   }
 
-  console.log(`Tamam: ${ASSETS.length} medya, ${covers} hizmet kapağı, ${postCovers} blog kapağı, kurucu profili, ${hidden.count} yer tutucu eğitmen gizlendi, ${added} galeri öğesi eklendi.`);
+  // Kurumsal açılış + hakkımızda (2026-12-02: kişi değil salon ön planda; yalnızca doğrulanabilir bilgiler)
+  await db.siteSettings.upsert({ where: { id: "singleton" }, create: { id: "singleton" }, update: {} });
+  await db.siteSettings.update({
+    where: { id: "singleton" },
+    data: {
+      heroImageId: await coverOf("vucut-gelistirme"),
+      heroTitle: "Atakum'da modern antrenman merkezi",
+      heroSubtitle:
+        "Fitness, reformer pilates, kişisel antrenman ve sporcu beslenmesi tek çatı altında. Hedefine göre planlanmış, düzenli takip edilen bir program.",
+      heroStats: [
+        { value: "7", label: "Branş" },
+        { value: "1:1", label: "Kişisel antrenman" },
+        { value: "1.4K+", label: "Topluluk" },
+      ] satisfies Prisma.InputJsonValue,
+      aboutTitle: "Hedefe göre planlanan antrenman",
+      aboutBody: [
+        "Demirezen Gym, Atakum Körfez'de, Çilingiroğlu Caddesi üzerinde hizmet veren bir spor salonudur. Fitness, vücut geliştirme, reformer pilates, crossfit, müsabaka hazırlığı, fizyoterapi ve sporcu beslenmesi hizmetlerini tek çatı altında sunar.",
+        "",
+        "Her üyenin programı hedefine ve seviyesine göre planlanır. Kişisel antrenman desteğiyle hareketler doğru teknikle öğretilir; ilerleme düzenli ölçümlerle takip edilir.",
+        "",
+        "Amacımız, her seviyeden sporcunun güvenli ve sürdürülebilir şekilde gelişmesini sağlamak.",
+      ].join("\n"),
+    },
+  });
+
+  console.log(`Tamam: ${ASSETS.length} medya, ${covers} hizmet kapağı, ${postCovers} blog kapağı, kurucu profili, ${hidden.count} yer tutucu eğitmen gizlendi, ${unpublished.count} kurucu fotoğrafı galeriden kaldırıldı.`);
 }
 
 main()

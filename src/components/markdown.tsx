@@ -40,8 +40,8 @@ function omitNode<T extends { node?: unknown }>(props: T): Omit<T, "node"> {
 }
 
 const components: Components = {
-  h1: (p) => <h2 className="mt-12 mb-4 font-display text-4xl" {...omitNode(p)} />,
-  h2: (p) => <h2 className="mt-12 mb-4 scroll-mt-24 font-display text-3xl sm:text-4xl" {...omitNode(p)} />,
+  h1: (p) => <h2 className="mt-12 mb-4 font-display text-3xl" {...omitNode(p)} />,
+  h2: (p) => <h2 className="mt-12 mb-4 scroll-mt-24 font-display text-2xl sm:text-3xl" {...omitNode(p)} />,
   h3: (p) => <h3 className="mt-8 mb-3 text-xl font-bold" {...omitNode(p)} />,
   h4: (p) => <h4 className="mt-6 mb-2 text-lg font-bold" {...omitNode(p)} />,
   p: (p) => <p className="my-5 leading-[1.8] text-current/80" {...omitNode(p)} />,

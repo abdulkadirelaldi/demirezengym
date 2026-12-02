@@ -21,7 +21,7 @@ async function Dashboard() {
     <div className="space-y-12">
       <div>
         <p className="text-xs font-semibold tracking-[0.22em] text-red-500 uppercase">Üye portalı</p>
-        <h1 className="mt-3 font-display text-6xl sm:text-7xl">Selam, {d.me.firstName}</h1>
+        <h1 className="mt-3 font-display text-5xl sm:text-5xl">Selam, {d.me.firstName}</h1>
       </div>
 
       <div className="grid gap-5 lg:grid-cols-[1.2fr_1fr]">
@@ -32,18 +32,18 @@ async function Dashboard() {
               {d.me.trainer.photo ? (
                 <MediaImage media={d.me.trainer.photo} alt={d.me.trainer.name} sizes="80px" className="size-full object-cover" />
               ) : (
-                <span aria-hidden="true" className="flex size-full items-center justify-center font-display text-3xl text-ink-200">{initials(d.me.trainer.name)}</span>
+                <span aria-hidden="true" className="flex size-full items-center justify-center font-display text-2xl text-ink-200">{initials(d.me.trainer.name)}</span>
               )}
             </div>
             <div>
               <p className="text-xs font-semibold tracking-widest text-red-500 uppercase">Eğitmenin</p>
-              <p className="mt-1 font-display text-3xl">{d.me.trainer.name}</p>
+              <p className="mt-1 font-display text-2xl">{d.me.trainer.name}</p>
               <p className="text-sm text-ink-400">{d.me.trainer.title}</p>
             </div>
           </div>
         ) : (
           <div className="rounded-card border border-ink-700 bg-ink-900 p-6">
-            <p className="font-display text-3xl">Hedefin</p>
+            <p className="font-display text-2xl">Hedefin</p>
             <p className="mt-2 text-ink-200">{d.me.goals || "Henüz bir hedef yazmadın."}</p>
             <Link href="/uye/profil" className="mt-4 inline-flex text-sm font-semibold text-red-400 underline underline-offset-4">
               Hedefini düzenle
@@ -54,7 +54,7 @@ async function Dashboard() {
 
       <section aria-labelledby="yaklasan">
         <div className="mb-5 flex items-end justify-between gap-4">
-          <h2 id="yaklasan" className="font-display text-4xl">Yaklaşan derslerin</h2>
+          <h2 id="yaklasan" className="font-display text-3xl">Yaklaşan derslerin</h2>
           <Link href="/uye/dersler" className="text-sm font-semibold text-ink-200 hover:text-white">
             Ders programı →
           </Link>
@@ -73,7 +73,7 @@ async function Dashboard() {
 
       <section aria-labelledby="ilerleme-ozet">
         <div className="mb-5 flex items-end justify-between gap-4">
-          <h2 id="ilerleme-ozet" className="font-display text-4xl">İlerlemen</h2>
+          <h2 id="ilerleme-ozet" className="font-display text-3xl">İlerlemen</h2>
           <Link href="/uye/ilerleme" className="text-sm font-semibold text-ink-200 hover:text-white">
             Tüm kayıtlar →
           </Link>
@@ -86,7 +86,7 @@ async function Dashboard() {
                 return (
                   <li key={m.key} className="rounded-card border border-ink-700 bg-ink-900 p-5">
                     <p className="text-sm text-ink-400">{m.label}</p>
-                    <p className="mt-1 font-display text-4xl">
+                    <p className="mt-1 font-display text-3xl">
                       {nf1.format(cur as number)} <span className="text-lg">{m.unit}</span>
                     </p>
                     {v !== null ? (
@@ -113,10 +113,10 @@ async function Dashboard() {
 
       <section aria-labelledby="davet-kart" className="bg-red-gradient relative overflow-hidden rounded-card p-8 sm:p-10">
         <GiftIcon size={120} strokeWidth={1} className="pointer-events-none absolute -right-4 -bottom-6 text-white/15" />
-        <h2 id="davet-kart" className="font-display text-4xl sm:text-5xl">Arkadaşını getir</h2>
+        <h2 id="davet-kart" className="font-display text-3xl sm:text-4xl">Arkadaşını getir</h2>
         <p className="mt-3 max-w-xl text-white">{d.referral.rewardText}</p>
         <p className="mt-4 text-sm">
-          Kodun: <strong className="font-display text-2xl tracking-wider">{d.referral.code}</strong> · {d.referral.invited} davet · {d.referral.joined} üye oldu
+          Kodun: <strong className="font-display text-xl tracking-wider">{d.referral.code}</strong> · {d.referral.invited} davet · {d.referral.joined} üye oldu
         </p>
         <Link href="/uye/davet-et" className={buttonClass("secondary", "md", "mt-6")}>
           Davet et <ArrowRightIcon size={17} />

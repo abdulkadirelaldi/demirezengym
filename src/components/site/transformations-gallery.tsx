@@ -42,7 +42,7 @@ export function TransformationsGallery({ items }: { items: TransformationItem[] 
             <article>
               <BeforeAfter item={t} />
               <div className="mt-5">
-                <h2 className="font-display text-3xl">{t.headline}</h2>
+                <h2 className="font-display text-2xl">{t.headline}</h2>
                 <p className="mt-1 text-sm text-ink-400">
                   {t.displayName}
                   {t.durationWeeks ? ` · ${t.durationWeeks} hafta` : ""}

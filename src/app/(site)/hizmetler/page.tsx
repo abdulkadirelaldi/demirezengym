@@ -20,7 +20,7 @@ async function List() {
     return (
       <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {SERVICE_NAMES.map((n) => (
-          <li key={n} className="flex items-center gap-3 rounded-card border border-ink-200 bg-white p-5 font-display text-2xl">
+          <li key={n} className="flex items-center gap-3 rounded-card border border-ink-200 bg-white p-5 font-display text-xl">
             <span className="inline-flex size-10 items-center justify-center rounded-full bg-red-600 text-white">
               <DumbbellIcon size={18} />
             </span>
@@ -32,9 +32,9 @@ async function List() {
   }
   return (
     <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-      {services.map((s, i) => (
+      {services.map((s) => (
         <li key={s.id}>
-          <ServiceCard service={s} index={i} level={2} />
+          <ServiceCard service={s} level={2} />
         </li>
       ))}
     </ul>

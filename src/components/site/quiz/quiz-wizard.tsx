@@ -3,7 +3,6 @@
 // "Sana Uygun Program" sihirbazı: tek soru – tek ekran, ilerleme çubuğu, geri dön.
 // Klavye: ok tuşları seçeneği değiştirir, Enter / "Devam" ilerler. Fare/dokunma ile seçim otomatik ilerler.
 import Link from "next/link";
-import { DecorText } from "../section";
 import { useEffect, useRef, useState, useTransition, type FormEvent, type RefObject } from "react";
 import { getQuizResult } from "@/server/actions/public";
 import type { QuizAnswers, QuizResult } from "@/server/queries/types";
@@ -13,7 +12,7 @@ import { Alert } from "@/components/ui/alert";
 import { ArrowLeftIcon, ArrowRightIcon, CheckIcon } from "@/components/ui/icons";
 import { cx } from "@/components/ui/cx";
 import { PlanCard } from "../plan-card";
-import { ServiceCard, TrainerCard } from "../cards";
+import { ServiceCard } from "../cards";
 import { LeadForm } from "../forms/lead-form";
 
 type Draft = { [K in keyof QuizAnswers]?: QuizAnswers[K] };
@@ -99,7 +98,7 @@ export function QuizWizard() {
       >
         <fieldset>
           <legend className="contents">
-            <h2 ref={headingRef} tabIndex={-1} className="font-display text-5xl text-balance outline-none sm:text-6xl">
+            <h2 ref={headingRef} tabIndex={-1} className="font-display text-4xl text-balance outline-none sm:text-5xl">
               {current.title}
             </h2>
           </legend>
@@ -175,19 +174,18 @@ function QuizResultView({
   return (
     <div className="animate-[dg-rise_0.5s_ease-out]">
       <p className="text-xs font-semibold tracking-[0.22em] text-red-500 uppercase">Senin için önerimiz</p>
-      <h2 ref={headingRef} tabIndex={-1} className="mt-4 font-display text-[clamp(3rem,8vw,6.5rem)] text-balance outline-none">
+      <h2 ref={headingRef} tabIndex={-1} className="mt-4 font-display text-3xl sm:text-4xl lg:text-5xl text-balance outline-none">
         {result.headline}
       </h2>
       <p className="mt-5 max-w-2xl text-lg leading-relaxed text-ink-200">{result.summary}</p>
 
       <section aria-labelledby="haftalik-plan" className="mt-12">
-        <h3 id="haftalik-plan" className="font-display text-3xl">
+        <h3 id="haftalik-plan" className="font-display text-2xl">
           Haftalık plan
         </h3>
         <ol className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-flow-col lg:auto-cols-fr lg:grid-cols-none">
           {result.weeklyPlan.map((d, i) => (
             <li key={`${d.day}-${i}`} className="relative overflow-hidden rounded-2xl border border-ink-700 bg-ink-900 p-5">
-              <DecorText text={String(i + 1)} className="absolute -top-3 -right-1 font-display text-7xl text-white/5" />
               <p className="text-xs font-semibold tracking-widest text-red-500 uppercase">{d.day}</p>
               <p className="mt-2 leading-snug font-bold">{d.focus}</p>
             </li>
@@ -197,7 +195,7 @@ function QuizResultView({
 
       {result.services.length ? (
         <section aria-labelledby="sonuc-hizmet" className="mt-14">
-          <h3 id="sonuc-hizmet" className="font-display text-3xl">
+          <h3 id="sonuc-hizmet" className="font-display text-2xl">
             Sana uyan hizmetler
           </h3>
           <ul className="mt-5 grid gap-5 sm:grid-cols-2">
@@ -210,24 +208,10 @@ function QuizResultView({
         </section>
       ) : null}
 
-      {result.trainers.length ? (
-        <section aria-labelledby="sonuc-egitmen" className="mt-14">
-          <h3 id="sonuc-egitmen" className="font-display text-3xl">
-            Eğitmenlerin
-          </h3>
-          <ul className="mt-5 grid grid-cols-1 gap-5 min-[480px]:grid-cols-2 lg:max-w-2xl">
-            {result.trainers.map((t) => (
-              <li key={t.id}>
-                <TrainerCard trainer={t} />
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
 
       {result.plans.length ? (
         <section aria-labelledby="sonuc-paket" className="mt-14">
-          <h3 id="sonuc-paket" className="font-display text-3xl">
+          <h3 id="sonuc-paket" className="font-display text-2xl">
             Önerilen paketler
           </h3>
           <ul className="mt-8 grid gap-6 md:grid-cols-2">
@@ -242,7 +226,7 @@ function QuizResultView({
 
       <section aria-labelledby="sonuc-deneme" className="mt-16 grid gap-8 rounded-card border border-red-500/40 bg-ink-900 p-6 sm:p-10 lg:grid-cols-[1fr_1.4fr]">
         <div>
-          <h3 id="sonuc-deneme" className="font-display text-4xl sm:text-5xl">
+          <h3 id="sonuc-deneme" className="font-display text-3xl sm:text-4xl">
             Bu programla ücretsiz deneme günü al
           </h3>
           <p className="mt-4 text-ink-200">Test cevapların talebinle birlikte iletilir; eğitmenin ilk gün seni hazırlıklı karşılar.</p>

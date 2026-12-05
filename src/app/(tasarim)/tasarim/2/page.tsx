@@ -13,20 +13,10 @@ import { getPublishedPlans, getPublishedServices, getSiteSettings } from "@/serv
 
 export const metadata: Metadata = { title: "2 · Atletik" };
 
-// Tasarım 2 — "Atletik": siyah + neon sarı (#FFD400). Siyah-beyaz fotoğraf, el yazısı vurgu + kalın dar büyük harf
-// başlık (Anton), fırça darbesi geçişler, kırık beyaz zeminde nokta dokusu, kademeli program ızgarası.
-// Kırmızı token'ları bu sayfada sarıya eşlenir (logo, form, odak halkası dahil).
+// Tasarım 2 — "Atletik" (kurumsal renkler: siyah, kırmızı, beyaz): siyah-beyaz fotoğraf, kırmızı el yazısı vurgu +
+// kalın dar büyük harf başlık (Anton), fırça darbesi geçişler, kırık beyaz zeminde nokta dokusu, kademeli program ızgarası.
 const script: CSSProperties = { fontFamily: "var(--font-script)" };
 const bw = "grayscale contrast-125 brightness-90";
-const Y = "#FFD400";
-const palette = {
-  "--color-red-500": Y,
-  "--color-red-600": Y,
-  "--color-red-700": "#E6BF00",
-  "--color-red-800": "#C9A700",
-} as CSSProperties;
-// Açık zeminde el yazısı başlık: siyah yazı + sarı fosforlu kalem şeridi
-const marker = { backgroundImage: `linear-gradient(transparent 58%, ${Y} 58%, ${Y} 90%, transparent 90%)` } as CSSProperties;
 
 function Brush({ flip, className = "" }: { flip?: boolean; className?: string }) {
   // Yırtık/fırça kenar: üst bölümün altına beyaz dişli geçiş
@@ -63,8 +53,7 @@ export default async function Design2() {
   const offsets = ["lg:mt-24", "lg:mt-10", "lg:mt-0"];
 
   return (
-    <div className="t2 bg-[#F5F5F0] text-neutral-900" style={palette}>
-      <style>{`.t2 form button[type=submit]{color:#111}.t2 form button[type=submit]:hover{color:#111}`}</style>
+    <div className="bg-[#F5F5F0] text-neutral-900">
       {/* Üst bilgi çubuğu */}
       <div className="bg-black text-xs text-neutral-300">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6 lg:px-8">
@@ -85,7 +74,7 @@ export default async function Design2() {
             <a href="#paketler" className="hover:text-red-500">Paketler</a>
             <a href="#iletisim" className="hover:text-red-500">İletişim</a>
           </nav>
-          <a href="#iletisim" className="bg-red-600 px-4 py-2 text-xs font-bold tracking-widest text-black uppercase hover:bg-red-700">Deneme günü</a>
+          <a href="#iletisim" className="bg-red-600 px-4 py-2 text-xs font-bold tracking-widest text-white uppercase hover:bg-red-700">Deneme günü</a>
         </header>
         <div className="mx-auto max-w-7xl px-4 pt-16 pb-28 sm:px-6 sm:pt-24 sm:pb-40 lg:px-8">
           <p className="text-4xl text-white sm:text-6xl" style={script}>Demirezen&apos;de</p>
@@ -94,7 +83,7 @@ export default async function Design2() {
             Güçlü<br />antrenman
           </h1>
           <p className="mt-6 max-w-md text-neutral-300">{s.heroSubtitle}</p>
-          <a href="#iletisim" className="mt-8 inline-flex items-center gap-2 bg-red-600 px-6 py-3 text-sm font-bold tracking-widest text-black uppercase hover:bg-red-700">
+          <a href="#iletisim" className="mt-8 inline-flex items-center gap-2 bg-red-600 px-6 py-3 text-sm font-bold tracking-widest text-white uppercase hover:bg-red-700">
             Hemen başla ↗
           </a>
         </div>
@@ -106,10 +95,10 @@ export default async function Design2() {
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-end justify-between gap-6">
             <h2>
-              <span className="block text-4xl text-neutral-900 sm:text-5xl" style={script}><span style={marker}>Hedefine göre</span></span>
+              <span className="block text-4xl text-red-600 sm:text-5xl" style={script}>Hedefine göre</span>
               <span className="font-brand mt-1 block text-5xl leading-[1.15] sm:text-7xl">Programlar</span>
             </h2>
-            <Link href="/hizmetler" className="bg-red-600 px-4 py-2 text-xs font-bold tracking-widest text-black uppercase hover:bg-red-700">Tüm programlar</Link>
+            <Link href="/hizmetler" className="bg-red-600 px-4 py-2 text-xs font-bold tracking-widest text-white uppercase hover:bg-red-700">Tüm programlar</Link>
           </div>
           <ul className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {list.map((x, i) => (
@@ -132,13 +121,13 @@ export default async function Design2() {
       <section id="neden" className="scroll-mt-6 pb-24">
         <div className="mx-auto max-w-6xl px-4 text-center sm:px-6 lg:px-8">
           <h2>
-            <span className="block text-4xl text-neutral-900 sm:text-5xl" style={script}><span style={marker}>Nasıl</span></span>
+            <span className="block text-4xl text-red-600 sm:text-5xl" style={script}>Nasıl</span>
             <span className="font-brand mt-1 block text-5xl leading-[1.15] sm:text-7xl">#DahaGüçlü olursun</span>
           </h2>
           <ul className="mt-14 grid gap-x-10 gap-y-10 text-left sm:grid-cols-2 lg:grid-cols-3">
             {FEATURES.map((f) => (
               <li key={f.t} className="flex gap-4">
-                <span aria-hidden="true" className="flex size-12 shrink-0 items-center justify-center bg-red-600 text-black"><ServiceIcon icon={f.icon} size={22} /></span>
+                <span aria-hidden="true" className="flex size-12 shrink-0 items-center justify-center bg-red-600 text-white"><ServiceIcon icon={f.icon} size={22} /></span>
                 <span>
                   <span className="font-brand block text-xl leading-[1.15]">{f.t}</span>
                   <span className="mt-1 block text-sm leading-relaxed text-neutral-600">{f.d}</span>
@@ -167,7 +156,7 @@ export default async function Design2() {
       <section id="paketler" className="scroll-mt-6 py-24" style={dots}>
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <h2 className="text-center">
-            <span className="block text-4xl text-neutral-900 sm:text-5xl" style={script}><span style={marker}>Sana uyan</span></span>
+            <span className="block text-4xl text-red-600 sm:text-5xl" style={script}>Sana uyan</span>
             <span className="font-brand mt-1 block text-5xl leading-[1.15] sm:text-7xl">Üyelikler</span>
           </h2>
           <ul className="mt-14 grid gap-6 md:grid-cols-3">
@@ -181,7 +170,7 @@ export default async function Design2() {
                     <li key={f} className="flex gap-2"><span className="text-red-600">■</span>{f}</li>
                   ))}
                 </ul>
-                <a href="#iletisim" className="mt-8 bg-red-600 px-4 py-3 text-center text-xs font-bold tracking-widest text-black uppercase hover:bg-red-700">Bilgi al</a>
+                <a href="#iletisim" className="mt-8 bg-red-600 px-4 py-3 text-center text-xs font-bold tracking-widest text-white uppercase hover:bg-red-700">Bilgi al</a>
               </li>
             ))}
           </ul>

@@ -196,7 +196,7 @@ export default async function Design2() {
 
       <footer className="border-t border-white/10 bg-black py-10 pb-24 text-center text-xs text-neutral-500">
         <Logo />
-        <p className="mt-4">© {new Date().getFullYear()} Demirezen Gym · {ADDRESS.full}</p>
+        <p className="mt-4">© Demirezen Gym · {ADDRESS.full}</p>
       </footer>
       <DesignSwitcher current={2} />
     </div>

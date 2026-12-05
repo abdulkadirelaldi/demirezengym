@@ -63,7 +63,8 @@ function SpinBadge() {
 export default async function Design3() {
   const [s, services, plans, faqsDb] = await Promise.all([getSiteSettings(), getPublishedServices(), getPublishedPlans(), getPublishedFaqs()]);
   const cover = (slug: string) => services.find((x) => x.slug === slug)?.cover ?? null;
-  const hero = s.heroImage ?? cover("vucut-gelistirme");
+  // Her tasarımın açılış görseli farklı: 1 plaka (panel hero görseli), 2 kettlebell, 3 reformer.
+  const hero = cover("reformer-pilates") ?? s.heroImage;
   const faqs = (faqsDb.length ? faqsDb : DEFAULT_FAQS).slice(0, 5);
   const offer = [
     { icon: "dumbbell" as const, t: "Kişiye özel program", d: "Hedefine, seviyene ve haftalık zamanına göre planlanan antrenman." },
@@ -97,11 +98,11 @@ export default async function Design3() {
             </a>
             <div className="mt-auto flex flex-wrap items-end gap-6 pt-10">
               <div className="w-48">
-                {cover("fitness") ? (
-                  <MediaImage media={cover("fitness")!} alt="" sizes="200px" className="aspect-[4/3] w-full rounded-2xl object-cover" />
+                {cover("fizyoterapi") ? (
+                  <MediaImage media={cover("fizyoterapi")!} alt="" sizes="200px" className="aspect-[4/3] w-full rounded-2xl object-cover" />
                 ) : null}
-                <p className="mt-2 font-semibold">Güç antrenmanı</p>
-                <p className="text-sm text-neutral-500">Kuvvet kazan, enerjini artır.</p>
+                <p className="mt-2 font-semibold">Mobilite ve toparlanma</p>
+                <p className="text-sm text-neutral-500">Esnek kal, güvenle ilerle.</p>
               </div>
               <SpinBadge />
             </div>
@@ -220,10 +221,10 @@ export default async function Design3() {
           <div>
             <p className="text-xs font-semibold tracking-widest text-neutral-500 uppercase">• SSS</p>
             <h2 className="mt-3 text-4xl leading-tight font-bold tracking-tight uppercase sm:text-5xl">Sorularınız,<br />cevaplarımız</h2>
-            {cover("musabaka-hazirligi") ? (
+            {cover("sporcu-beslenmesi") ? (
               <div className="mt-8 flex items-center gap-4">
                 <span className="text-5xl font-light text-neutral-300">/0{faqs.length}</span>
-                <MediaImage media={cover("musabaka-hazirligi")!} alt="" sizes="200px" className="aspect-[4/3] w-40 rounded-xl object-cover" />
+                <MediaImage media={cover("sporcu-beslenmesi")!} alt="" sizes="200px" className="aspect-[4/3] w-40 rounded-xl object-cover" />
               </div>
             ) : null}
           </div>

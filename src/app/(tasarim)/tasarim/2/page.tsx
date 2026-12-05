@@ -57,7 +57,8 @@ const FEATURES: { icon: ServiceIconKind; t: string; d: string }[] = [
 export default async function Design2() {
   const [s, services, plans] = await Promise.all([getSiteSettings(), getPublishedServices(), getPublishedPlans()]);
   const cover = (slug: string) => services.find((x) => x.slug === slug)?.cover ?? null;
-  const hero = s.heroImage ?? cover("vucut-gelistirme");
+  // Her tasarımın açılış görseli farklı: 1 plaka (panel hero görseli), 2 kettlebell, 3 reformer.
+  const hero = cover("fitness") ?? s.heroImage;
   const list = services.slice(0, 6);
   const offsets = ["lg:mt-24", "lg:mt-10", "lg:mt-0"];
 
@@ -150,7 +151,7 @@ export default async function Design2() {
 
       {/* İSTATİSTİK BANDI */}
       <section className="relative isolate overflow-hidden bg-black py-20 text-white">
-        {cover("fitness") ? <MediaImage media={cover("fitness")!} alt="" sizes="100vw" className={`absolute inset-0 -z-20 size-full object-cover opacity-40 ${bw}`} /> : null}
+        {cover("musabaka-hazirligi") ? <MediaImage media={cover("musabaka-hazirligi")!} alt="" sizes="100vw" className={`absolute inset-0 -z-20 size-full object-cover opacity-40 ${bw}`} /> : null}
         <Brush flip className="absolute inset-x-0 -top-px text-[#F5F5F0]" />
         <div className="mx-auto grid max-w-5xl gap-10 px-4 pt-6 text-center sm:grid-cols-3 sm:px-6 lg:px-8">
           {s.heroStats.slice(0, 3).map((st) => (

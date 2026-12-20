@@ -69,7 +69,7 @@ export function Tabs({
               onClick={() => select(t.id)}
               onKeyDown={(e) => onKeyDown(e, i)}
               className={cx(
-                "inline-flex h-11 shrink-0 items-center gap-2 rounded-full px-5 text-sm font-semibold transition-colors",
+                "dg-chip inline-flex h-11 shrink-0 items-center gap-2 rounded-full px-5 text-sm font-semibold transition-colors",
                 selected
                   ? "bg-red-600 text-white"
                   : "border border-current/15 text-current/75 hover:border-current/40 hover:text-current",

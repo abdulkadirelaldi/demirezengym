@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getPostBySlug, getPublishedPosts } from "@/server/queries/public";
 import { Markdown } from "@/components/markdown";
+import { Brush } from "@/components/site/brush";
 import { Container } from "@/components/site/section";
 import { JsonLd } from "@/components/site/json-ld";
 import { CtaBand } from "@/components/site/cta-band";
@@ -34,7 +35,7 @@ async function PostView({ params }: { params: PageProps<"/blog/[slug]">["params"
   if (!p) notFound();
   const url = siteUrl();
   return (
-    <article>
+    <article className="surface-light bg-ink-50 text-ink-900">
       <JsonLd
         data={{
           "@context": "https://schema.org",
@@ -50,33 +51,34 @@ async function PostView({ params }: { params: PageProps<"/blog/[slug]">["params"
           inLanguage: "tr-TR",
         }}
       />
-      <header className="bg-hero pt-32 pb-12 sm:pt-40 sm:pb-16">
-        <Container className="max-w-4xl">
+      <header className="surface-dark relative overflow-hidden bg-ink-950 pt-32 pb-28 text-white sm:pt-44 sm:pb-40">
+        <Container className="max-w-4xl!">
           <Link href="/blog" className="inline-flex items-center gap-2 text-sm font-medium text-ink-200 hover:text-white">
             <ArrowLeftIcon size={16} /> Tüm yazılar
           </Link>
           <p className="mt-8 flex flex-wrap items-center gap-3 text-sm text-ink-200">
-            {p.category ? <Badge tone="red">{p.category}</Badge> : null}
+            {p.category ? <Badge tone="solid">{p.category}</Badge> : null}
             <time dateTime={p.publishedAt}>{formatDate(p.publishedAt)}</time>
             <span aria-hidden="true">·</span>
             {p.authorName}
           </p>
-          <h1 className="mt-5 font-display text-3xl sm:text-4xl lg:text-5xl text-balance">{p.title}</h1>
+          <h1 className="mt-5 font-display text-4xl text-balance sm:text-6xl">{p.title}</h1>
           <p className="mt-5 text-lg leading-relaxed text-ink-200">{p.excerpt}</p>
         </Container>
+        <Brush edge="bottom" />
       </header>
       {p.cover ? (
-        <Container className="max-w-5xl">
-          <div className="overflow-hidden rounded-card border border-ink-700">
-            <MediaImage media={p.cover} priority sizes="(min-width: 1024px) 1000px, 100vw" className="aspect-[16/9] w-full object-cover" />
+        <Container className="max-w-5xl!">
+          <div className="-mt-6 sm:-mt-10 relative overflow-hidden">
+            <MediaImage media={p.cover} priority sizes="(min-width: 1024px) 1000px, 100vw" className="photo-bw aspect-[16/9] w-full object-cover" />
           </div>
         </Container>
       ) : null}
-      <Container className="max-w-3xl py-12 sm:py-16">
-        <Markdown videos={p.embeddedVideos} className="text-ink-100">
+      <Container className="max-w-3xl! pt-12 pb-28 sm:pt-16 sm:pb-40">
+        <Markdown videos={p.embeddedVideos}>
           {p.body}
         </Markdown>
-        <p className="mt-12 rounded-2xl border border-ink-700 bg-ink-900 p-5 text-sm leading-relaxed text-ink-400">
+        <p className="mt-12 border-l-4 border-red-600 bg-white p-5 text-sm leading-relaxed text-ink-700">
           Bu yazı genel bilgilendirme amaçlıdır; kişisel sağlık ve beslenme önerisi yerine geçmez. Bir sağlık durumun varsa uzmanına danış.
         </p>
       </Container>

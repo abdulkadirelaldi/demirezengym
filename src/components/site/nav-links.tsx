@@ -21,12 +21,12 @@ export function DesktopNavLinks({ pathname }: { pathname: string | null }) {
               href={l.href}
               aria-current={active ? "page" : undefined}
               className={cx(
-                "relative rounded-full px-3.5 py-2 text-sm font-medium transition-colors xl:px-4",
-                active ? "text-white" : "text-ink-200 hover:text-white",
+                "relative px-2.5 py-2 text-xs font-bold tracking-wider uppercase transition-colors xl:px-4 xl:tracking-widest",
+                active ? "text-white" : "text-ink-200 hover:text-red-500",
               )}
             >
               {l.label}
-              <span aria-hidden="true" className={cx("absolute inset-x-3.5 -bottom-0.5 h-0.5 rounded-full bg-red-600 transition-transform duration-300", active ? "scale-x-100" : "scale-x-0")} />
+              <span aria-hidden="true" className={cx("absolute inset-x-2.5 -bottom-0.5 h-0.5 xl:inset-x-4 bg-red-600 transition-transform duration-300", active ? "scale-x-100" : "scale-x-0")} />
             </Link>
           </li>
         );

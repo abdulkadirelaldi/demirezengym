@@ -98,12 +98,13 @@ export const SERVICE_NAMES = [
 export const DEFAULT_HERO_STATS: HeroStat[] = [
   { value: "7", label: "Branş" },
   { value: "1:1", label: "Kişisel antrenman" },
-  { value: "1.4K+", label: "Topluluk" },
 ];
 
 export const HERO_DEFAULTS = {
   eyebrow: "Atakum · Samsun",
-  title: "Atakum'da modern antrenman merkezi",
+  /** Açılıştaki el yazısı satırlar; büyük başlık panelden ("Dev başlık") gelir */
+  script: ["Demirezen'de", "her gün daha"],
+  title: "Güçlü antrenman",
   tagline:
     "Fitness, reformer pilates, kişisel antrenman ve sporcu beslenmesi tek çatı altında. Hedefine göre planlanmış, düzenli takip edilen bir program.",
 };

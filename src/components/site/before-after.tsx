@@ -65,8 +65,8 @@ export function BeforeAfter({ item, className }: { item: TransformationItem; cla
         <div className="absolute inset-0" style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}>
           <Img m={item.before} label={`${item.displayName} — önce`} className="absolute inset-0 size-full object-cover" />
         </div>
-        <span className="glass pointer-events-none absolute top-4 left-4 rounded-full px-3 py-1 text-xs font-bold tracking-wider uppercase">Önce</span>
-        <span className="pointer-events-none absolute top-4 right-4 rounded-full bg-red-600 px-3 py-1 text-xs font-bold tracking-wider text-white uppercase">Sonra</span>
+        <span className="glass pointer-events-none absolute top-4 left-4 px-3 py-1 text-xs font-bold tracking-wider uppercase">Önce</span>
+        <span className="pointer-events-none absolute top-4 right-4 bg-red-600 px-3 py-1 text-xs font-bold tracking-wider text-white uppercase">Sonra</span>
 
         {/* Tutamaç */}
         <div className="pointer-events-none absolute inset-y-0 w-0.5 bg-white shadow-[0_0_0_1px_rgb(0_0_0/0.2)]" style={{ left: `${pos}%` }} />
@@ -79,7 +79,7 @@ export function BeforeAfter({ item, className }: { item: TransformationItem; cla
           aria-valuenow={pos}
           aria-valuetext={`Önce görselinin %${pos}'i görünüyor`}
           onKeyDown={onKeyDown}
-          className="absolute top-1/2 inline-flex size-12 -translate-x-1/2 -translate-y-1/2 cursor-ew-resize items-center justify-center rounded-full bg-white text-ink-950 shadow-card focus-visible:outline-4 focus-visible:outline-red-500"
+          className="absolute top-1/2 inline-flex size-12 -translate-x-1/2 -translate-y-1/2 cursor-ew-resize items-center justify-center bg-white text-ink-950 shadow-card focus-visible:outline-4 focus-visible:outline-red-500"
           style={{ left: `${pos}%` }}
         >
           <ChevronLeftIcon size={16} strokeWidth={2.6} />

@@ -12,7 +12,7 @@ export default async function globalSetup(config: FullConfig) {
   await prepareAdmins();
   // Panel oturumu: OWNER şifre + otpauth ile üretilen gerçek TOTP kodu
   const baseURL = config.projects[0].use.baseURL!;
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ channel: process.env.E2E_CHANNEL });
   const ctx = await browser.newContext({ baseURL });
   const page = await ctx.newPage();
   await panelLogin(page);

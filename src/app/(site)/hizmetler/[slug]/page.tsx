@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getPublishedServices, getServiceBySlug } from "@/server/queries/public";
 import { Markdown } from "@/components/markdown";
+import { Brush } from "@/components/site/brush";
 import { Container, Eyebrow } from "@/components/site/section";
 import { JsonLd } from "@/components/site/json-ld";
 import { CtaBand } from "@/components/site/cta-band";
@@ -46,18 +47,18 @@ async function Detail({ params }: { params: PageProps<"/hizmetler/[slug]">["para
           provider: { "@id": `${url}/#isletme`, name: SITE.name },
         }}
       />
-      <section className="bg-hero relative isolate overflow-hidden pt-32 pb-14 sm:pt-40 sm:pb-20">
+      <section className="relative isolate overflow-hidden bg-ink-950 pt-32 pb-24 text-white sm:pt-44 sm:pb-36">
         <Container>
           <Link href="/hizmetler" className="inline-flex items-center gap-2 text-sm font-medium text-ink-200 hover:text-white">
             <ArrowLeftIcon size={16} /> Tüm hizmetler
           </Link>
           <div className="mt-8 grid gap-10 lg:grid-cols-[1.2fr_1fr] lg:items-end">
             <div>
-              <span className="inline-flex size-14 items-center justify-center rounded-full bg-red-600 text-white shadow-glow">
+              <span className="inline-flex size-14 items-center justify-center bg-red-600 text-white">
                 <ServiceIcon icon={s.icon} size={26} />
               </span>
-              <Eyebrow className="mt-6">Hizmet</Eyebrow>
-              <h1 className="mt-4 font-display text-3xl sm:text-4xl lg:text-5xl text-balance">{s.title}</h1>
+              <Eyebrow className="mt-6">Hedefine göre</Eyebrow>
+              <h1 className="mt-1 font-display text-5xl text-balance sm:text-7xl">{s.title}</h1>
               <p className="mt-5 max-w-2xl text-lg leading-relaxed text-ink-200">{s.summary}</p>
               {s.tags.length ? (
                 <ul className="mt-6 flex flex-wrap gap-2" aria-label="Uygun hedefler">
@@ -70,14 +71,15 @@ async function Detail({ params }: { params: PageProps<"/hizmetler/[slug]">["para
               ) : null}
             </div>
             {s.cover ? (
-              <div className="overflow-hidden rounded-card border border-ink-700">
-                <MediaImage media={s.cover} priority sizes="(min-width: 1024px) 520px, 100vw" className="aspect-[4/3] w-full object-cover" />
+              <div className="overflow-hidden">
+                <MediaImage media={s.cover} priority sizes="(min-width: 1024px) 520px, 100vw" className="photo-bw aspect-[4/3] w-full object-cover" />
               </div>
             ) : null}
           </div>
         </Container>
+        <Brush edge="bottom" />
       </section>
-      <section className="surface-light bg-ink-50 py-14 text-ink-900 sm:py-20">
+      <section className="surface-light bg-dots bg-ink-50 pt-14 pb-28 text-ink-900 sm:pt-20 sm:pb-40">
         <Container className="grid gap-12 lg:grid-cols-[1fr_20rem] lg:gap-16">
           <article className="max-w-3xl min-w-0 [&>div>p:first-child]:mt-0">
             <Markdown>{s.body}</Markdown>
@@ -91,8 +93,8 @@ async function Detail({ params }: { params: PageProps<"/hizmetler/[slug]">["para
               </Link>
             </div>
             {others.length ? (
-              <nav aria-label="Diğer hizmetler" className="rounded-card border border-ink-200 bg-white p-6">
-                <p className="text-xs font-semibold tracking-[0.2em] text-red-700 uppercase">Diğer hizmetler</p>
+              <nav aria-label="Diğer hizmetler" className="border-2 border-ink-950 bg-white p-6">
+                <p className="font-display text-xl">Diğer hizmetler</p>
                 <ul className="mt-3">
                   {others.map((o) => (
                     <li key={o.id}>

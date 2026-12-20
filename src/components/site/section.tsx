@@ -1,6 +1,7 @@
-// Bölüm iskeletleri: koyu/açık ritim, başlıklar, sayfa hero'su.
+// Bölüm iskeletleri (Atletik tasarım): siyah / kırık beyaz ritim, el yazısı + Anton başlıklar, sayfa hero'su.
 import type { CSSProperties, ReactNode } from "react";
 import { cx } from "@/components/ui/cx";
+import { Brush } from "./brush";
 
 export function Container({ className, children }: { className?: string; children: ReactNode }) {
   return <div className={cx("mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8", className)}>{children}</div>;
@@ -12,12 +13,15 @@ export function Section({
   className,
   children,
   labelledBy,
+  dots = false,
 }: {
   tone?: "dark" | "light" | "darker";
   id?: string;
   className?: string;
   children: ReactNode;
   labelledBy?: string;
+  /** Açık zeminde nokta dokusu */
+  dots?: boolean;
 }) {
   return (
     <section
@@ -28,6 +32,7 @@ export function Section({
         tone === "light" && "surface-light bg-ink-50 text-ink-900",
         tone === "dark" && "bg-ink-950 text-white",
         tone === "darker" && "bg-ink-900 text-white",
+        dots && "bg-dots",
         id && "scroll-mt-20",
         className,
       )}
@@ -37,10 +42,10 @@ export function Section({
   );
 }
 
-export function Eyebrow({ children, className }: { children: ReactNode; className?: string }) {
+/** Başlığın üstündeki kırmızı el yazısı satır */
+export function Eyebrow({ children, className, style }: { children: ReactNode; className?: string; style?: CSSProperties }) {
   return (
-    <p className={cx("inline-flex items-center gap-2 text-xs font-semibold tracking-[0.22em] text-red-500 uppercase [.surface-light_&]:text-red-700", className)}>
-      <span aria-hidden="true" className="h-px w-6 bg-current" />
+    <p className={cx("font-script text-3xl text-red-600 sm:text-5xl", className)} style={style}>
       {children}
     </p>
   );
@@ -67,7 +72,7 @@ export function SectionHeading({
     <div className={cx("mb-12 flex flex-col gap-6 sm:mb-16", align === "center" ? "items-center text-center" : "md:flex-row md:items-end md:justify-between", className)}>
       <div className={cx("max-w-2xl", align === "center" && "mx-auto")}>
         {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
-        <h2 id={id} className="mt-4 font-display text-3xl text-balance sm:text-4xl lg:text-5xl">
+        <h2 id={id} className={cx("font-display text-5xl text-balance sm:text-7xl", eyebrow ? "mt-1" : null)}>
           {title}
         </h2>
         {description ? <p className="mt-5 text-base leading-relaxed text-current/70 sm:text-lg">{description}</p> : null}
@@ -77,33 +82,37 @@ export function SectionHeading({
   );
 }
 
-/** İç sayfa başlığı: koyu zemin + hafif kırmızı parıltı + sade başlık */
+/** İç sayfa başlığı: siyah zemin, el yazısı satır + kalın başlık, altta fırça kenarla açık bölüme geçiş. */
 export function PageHero({
   eyebrow,
   title,
   description,
+  backdrop,
   children,
 }: {
   eyebrow?: ReactNode;
   title: ReactNode;
   description?: ReactNode;
+  /** Arkadaki siyah-beyaz fotoğraf (<HeroBackdrop />) */
+  backdrop?: ReactNode;
   children?: ReactNode;
 }) {
   return (
-    <section className="bg-hero relative isolate overflow-hidden pt-32 pb-16 sm:pt-40 sm:pb-20">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-b from-transparent to-ink-950" />
+    <section className="relative isolate overflow-hidden bg-ink-950 pt-32 pb-28 text-white sm:pt-44 sm:pb-40">
+      {backdrop}
       <Container className="relative">
         {eyebrow ? <Eyebrow className="dg-rise">{eyebrow}</Eyebrow> : null}
-        <h1 className="dg-rise mt-5 max-w-4xl font-display text-4xl text-balance sm:text-5xl lg:text-6xl" style={{ "--d": "60ms" } as CSSProperties}>
+        <h1 className="dg-rise mt-1 max-w-4xl font-display text-5xl text-balance sm:text-7xl" style={{ "--d": "60ms" } as CSSProperties}>
           {title}
         </h1>
         {description ? (
-          <p className="dg-rise mt-6 max-w-2xl text-base leading-relaxed text-ink-200 sm:text-lg" style={{ "--d": "140ms" } as CSSProperties}>
+          <p className="dg-rise mt-5 max-w-xl text-base leading-relaxed text-ink-200 sm:text-lg" style={{ "--d": "140ms" } as CSSProperties}>
             {description}
           </p>
         ) : null}
         {children}
       </Container>
+      <Brush edge="bottom" />
     </section>
   );
 }
@@ -111,7 +120,7 @@ export function PageHero({
 /** Veri yokken zarif boş durum */
 export function EmptyState({ title, children, action, className }: { title: string; children?: ReactNode; action?: ReactNode; className?: string }) {
   return (
-    <div className={cx("mx-auto max-w-xl rounded-card border border-dashed border-current/20 px-6 py-14 text-center", className)}>
+    <div className={cx("mx-auto max-w-xl border-2 border-dashed border-current/25 px-6 py-14 text-center", className)}>
       <h2 className="font-display text-3xl">{title}</h2>
       {children ? <div className="mt-3 leading-relaxed text-current/70">{children}</div> : null}
       {action ? <div className="mt-7 flex flex-wrap justify-center gap-3">{action}</div> : null}

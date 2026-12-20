@@ -4,9 +4,9 @@ import { KEYWORDS, SITE, siteUrl } from "@/content/site";
 import "./globals.css";
 import "@/components/ui/ui.css";
 
-// Kurumsal tasarım (2026-12-02): başlıklar ve gövde Inter → LCP için Inter önceden yüklenir; Anton yalnızca logoda,
-// preload edilmez. adjustFontFallback (varsayılan) boyut-ayarlı yedek fontla kaymayı önler.
-const heading = Anton({ variable: "--font-heading", subsets: ["latin", "latin-ext"], weight: "400", display: "swap", preload: false, adjustFontFallback: true });
+// Gövde Inter, public site başlıkları Anton (Atletik tasarım, 2026-12-20) → ikisi de önceden yüklenir.
+// El yazısı font (Kaushan) yalnızca sitede: components/site/fonts.ts. adjustFontFallback (varsayılan) boyut-ayarlı yedek fontla kaymayı önler.
+const heading = Anton({ variable: "--font-heading", subsets: ["latin", "latin-ext"], weight: "400", display: "swap", preload: true, adjustFontFallback: true });
 const body = Inter({ variable: "--font-body", subsets: ["latin", "latin-ext"], display: "swap", preload: true, adjustFontFallback: true });
 
 export const metadata: Metadata = {

@@ -3,11 +3,10 @@
 import { useState } from "react";
 import { Modal } from "@/components/ui/modal";
 import { buttonClass } from "@/components/ui/button";
-import { cx } from "@/components/ui/cx";
 import { LeadForm } from "./forms/lead-form";
 
 /** Paket kartındaki "Bilgi al" → modal içinde PLAN kaynaklı talep formu. JS yoksa /ucretsiz-deneme?paket=... bağlantısı çalışır. */
-export function PlanRequestButton({ planId, planName, featured }: { planId: string; planName: string; featured?: boolean }) {
+export function PlanRequestButton({ planId, planName }: { planId: string; planName: string }) {
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -19,7 +18,7 @@ export function PlanRequestButton({ planId, planName, featured }: { planId: stri
         }}
         role="button"
         aria-haspopup="dialog"
-        className={cx(buttonClass(featured ? "secondary" : "primary", "md", "w-full"))}
+        className={buttonClass("primary", "md", "w-full")}
       >
         Bu paketle başla
       </a>

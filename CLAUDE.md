@@ -13,14 +13,16 @@ Proje sahibi (Kıyı Medya) her altyapı kararını onaylar — yeni ücretli se
 - zod v4 · bcryptjs (cost 12) · sharp (görsel işleme) · react-markdown (ham HTML kapalı) · Resend/SMTP (Yaren'deki `email.ts` kalıbı) · vitest + Playwright (+ @axe-core/playwright).
 - Paket yöneticisi **pnpm**. Yerel DB: `demirezen_dev` (testler: `demirezen_test`), bağlantı `.env`'de.
 
-## Tasarım dili (2026-12-02 KURUMSAL yeniden tasarım — işletme "kişi değil kurum ön planda" istedi)
-Eski Volta düzeni (dev büyük harf başlık + önünde dekupe kurucu fotoğrafı) KALDIRILDI. Yeni yön: **koyu ama sade, premium spor kulübü**.
-- Renkler aynı: `ink-950` zemin, `red-600 #E01E22` yalnızca vurgu/buton/eyebrow; açık bölümler `ink-50`. Büyük kırmızı bant/gradyan yok (CTA ve test bandı koyu `ink-900`); `bg-hero` parıltısı hafif.
-- Font: başlıklar **Inter** (`font-display`: kalın, normal harf, sıkı aralık, satır 1.12). **Anton yalnızca logoda** (`font-brand`). Bölüm başlığı `text-3xl sm:text-4xl lg:text-5xl`, sayfa başlığı `text-4xl sm:text-5xl lg:text-6xl`.
-- Açılış: arkada geniş görsel (panel "Hero görseli"; şu an hizmet ekipman görseli) + soldan koyu geçiş; solda eyebrow "Atakum · Samsun", başlık, açıklama, 2 CTA; altta ince çizgiyle sade istatistikler.
-- Dev dekor yazılar (DecorText), kayan şerit (marquee), büyük harf başlıklar YOK.
+## Tasarım dili (2026-12-20 ATLETİK — müşteri üç seçenekten bunu seçti)
+2026-12-02 "Kurumsal" düzeni bitti (git geçmişinde). Yön: **siyah / kırık beyaz ritim, siyah-beyaz fotoğraf, el yazısı + dev Anton başlık, fırça kenar**.
+- **Kapsam:** yalnızca public site. `SiteShell` `.site-theme` sınıfını taşır; renk, köşe, font ve buton farkları `globals.css` sonundaki bu sınıftan gelir. Panel ve üye alanı aynı `components/ui/**` bileşenlerini varsayılan (Inter, yuvarlak) değerlerle kullanır → ortak bileşende kalıcı stil değiştirme, `.site-theme` değişkenini değiştir. `document.body`'ye portal açan site bileşeni sınıfı kendisi taşımalı (ör. mobil menü).
+- Renk: siyah `ink-950`, kırık beyaz `ink-50` (#F5F5F0), `red-600` vurgu/buton. Köşe yok, gölge yok, 2px siyah çerçeve.
+- Başlık = `Eyebrow` (kırmızı el yazısı, `font-script`, Kaushan) + `font-display` (Anton, büyük harf, satır 1.15; `text-5xl sm:text-7xl`). Başlık içinde kırmızı kelime kullanma.
+- Siyah↔açık geçişte `Brush` (`components/site/brush.tsx`); açık zeminde `dots`; fotoğraflar `photo-bw` (**dönüşüm ve galeri fotoğrafları renkli kalır**). İç sayfa başlığı `PageHero` + `HeroBackdrop` (hizmet kapağı).
+- Açılış: el yazısı satırlar `HERO_DEFAULTS.script`; büyük başlık, slogan ve görsel panelden ("her gün daha" satırı yalnızca varsayılan "Güçlü antrenman" başlığıyla görünür).
+- Üye/topluluk sayısı gerçek rakam gelene kadar yazılmaz.
 - **Kurucu Gökhun Demirezen yalnızca /egitmenler'de** (kadronun bir üyesi). Ana sayfa, açılış, hakkımızda, galeri, program testi sonucu kişi göstermez. Galeri menüden çıkarıldı (salon fotoğrafları gelince geri).
-- Pill butonlar, `rounded-card` kartlar, ince `ink-700/800` kenarlıklar; yalnızca ince giriş animasyonları, `prefers-reduced-motion`.
+- Yalnızca ince giriş animasyonları, `prefers-reduced-motion`.
 - Logo dosyası yok → `src/components/site/logo.tsx` yazı-logo (Anton, italik).
 - Görseller: stok insan fotoğrafı YOK. Hizmet/hero görselleri proje sahibinin ilettiği ekipman görselleri (`design-assets/hizmetler/`).
 - Erişilebilirlik: WCAG AA kontrast, klavye, görünür focus, anlamlı alt metin, `aria-describedby`. Mobil öncelikli; 360px'te yatay kaydırma yok.

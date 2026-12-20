@@ -10,8 +10,8 @@ export const metadata: Metadata = { title: "Talebin alındı", robots: { index: 
 export default function ThanksPage() {
   return (
     <section className="bg-hero pt-36 pb-28 sm:pt-48">
-      <Container className="max-w-2xl text-center">
-        <span className="mx-auto inline-flex size-16 items-center justify-center rounded-full bg-red-600 text-white shadow-glow">
+      <Container className="max-w-2xl! text-center">
+        <span className="mx-auto inline-flex size-16 items-center justify-center bg-red-600 text-white">
           <CheckIcon size={30} strokeWidth={2.6} />
         </span>
         <h1 className="mt-8 font-display text-5xl sm:text-5xl">Talebin alındı!</h1>

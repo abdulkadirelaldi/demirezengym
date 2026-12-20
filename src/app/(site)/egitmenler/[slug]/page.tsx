@@ -34,25 +34,25 @@ async function Detail({ params }: { params: PageProps<"/egitmenler/[slug]">["par
   const ig = safeExternalUrl(t.instagramUrl);
   const url = siteUrl();
   return (
-    <section className="bg-hero relative overflow-hidden pt-32 pb-20 sm:pt-40">
+    <section className="relative overflow-hidden bg-ink-950 text-white pt-32 pb-20 sm:pt-40">
       <JsonLd data={{ "@context": "https://schema.org", "@type": "Person", name: t.name, jobTitle: t.title, worksFor: { "@id": `${url}/#isletme`, name: SITE.name }, ...(ig ? { sameAs: [ig] } : {}) }} />
       <Container>
         <Link href="/egitmenler" className="inline-flex items-center gap-2 text-sm font-medium text-ink-200 hover:text-white">
           <ArrowLeftIcon size={16} /> Tüm eğitmenler
         </Link>
         <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,26rem)_1fr] lg:gap-16">
-          <div className="overflow-hidden rounded-card border border-ink-700">
+          <div className="overflow-hidden">
             {t.photo ? (
-              <MediaImage media={t.photo} alt={t.photo.alt || t.name} priority sizes="(min-width: 1024px) 416px, 100vw" className="aspect-[3/4] w-full object-cover" />
+              <MediaImage media={t.photo} alt={t.photo.alt || t.name} priority sizes="(min-width: 1024px) 416px, 100vw" className="photo-bw aspect-[3/4] w-full object-cover" />
             ) : (
               <div className="bg-hero flex aspect-[3/4] items-center justify-center">
-                <span aria-hidden="true" className="font-display text-5xl text-white/20">{initials(t.name)}</span>
+                <span aria-hidden="true" className="font-display text-5xl text-white/40">{initials(t.name)}</span>
               </div>
             )}
           </div>
           <div>
             <Eyebrow>{t.title}</Eyebrow>
-            <h1 className="mt-4 font-display text-3xl sm:text-4xl lg:text-5xl">{t.name}</h1>
+            <h1 className="mt-1 font-display text-5xl text-balance sm:text-7xl">{t.name}</h1>
             {t.specialties.length ? (
               <ul className="mt-6 flex flex-wrap gap-2" aria-label="Uzmanlıklar">
                 {t.specialties.map((s) => (
@@ -65,7 +65,7 @@ async function Detail({ params }: { params: PageProps<"/egitmenler/[slug]">["par
             {t.bio ? <Markdown className="mt-6 text-ink-200">{t.bio}</Markdown> : null}
             {t.certificates.length ? (
               <div className="mt-8">
-                <h2 className="text-xs font-semibold tracking-[0.2em] text-red-500 uppercase">Sertifikalar</h2>
+                <h2 className="font-display text-2xl">Sertifikalar</h2>
                 <ul className="mt-4 space-y-2.5">
                   {t.certificates.map((c) => (
                     <li key={c} className="flex items-start gap-2.5 text-ink-200">
@@ -107,7 +107,7 @@ export default async function TrainerPage({ params }: PageProps<"/egitmenler/[sl
       <Suspense fallback={<div className="bg-hero h-[80vh]"><Skeleton className="mx-auto mt-40 h-96 max-w-5xl" /></div>}>
         <Detail params={params} />
       </Suspense>
-      <CtaBand />
+      <CtaBand brush={false} />
     </>
   );
 }

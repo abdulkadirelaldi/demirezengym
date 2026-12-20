@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { getPublishedPosts } from "@/server/queries/public";
 import { PostCard } from "@/components/site/cards";
 import { Container, EmptyState, PageHero, Section } from "@/components/site/section";
+import { HeroBackdrop } from "@/components/site/hero-backdrop";
 import { CtaBand } from "@/components/site/cta-band";
 import { buttonClass } from "@/components/ui/button";
 import { ChevronLeftIcon, ChevronRightIcon } from "@/components/ui/icons";
@@ -44,7 +45,7 @@ async function Posts({ searchParams }: { searchParams: PageProps<"/blog">["searc
               const active = c === category;
               return (
                 <li key={c ?? "tumu"}>
-                  <Link href={href(1, c)} aria-current={active ? "page" : undefined} className={cx("inline-flex h-10 items-center rounded-full px-4 text-sm font-semibold transition-colors", active ? "bg-red-600 text-white" : "border border-ink-700 text-ink-200 hover:border-red-500 hover:text-white")}>
+                  <Link href={href(1, c)} aria-current={active ? "page" : undefined} className={cx("inline-flex h-11 items-center px-4 text-sm font-semibold transition-colors", active ? "bg-red-600 text-white" : "border-2 border-ink-950 bg-white hover:border-red-600 hover:text-red-700")}>
                     {c ?? "Tümü"}
                   </Link>
                 </li>
@@ -62,22 +63,22 @@ async function Posts({ searchParams }: { searchParams: PageProps<"/blog">["searc
           ))}
         </ul>
       ) : (
-        <EmptyState title={page > 1 || category ? "Burada yazı yok" : "Yazılar yakında"} action={page > 1 || category ? <Link href="/blog" className={buttonClass("outline", "md", "text-white")}>Tüm yazılar</Link> : undefined}>
+        <EmptyState title={page > 1 || category ? "Burada yazı yok" : "Yazılar yakında"} action={page > 1 || category ? <Link href="/blog" className={buttonClass("outline", "md")}>Tüm yazılar</Link> : undefined}>
           {page > 1 || category ? "Bu filtrede yayımlanmış yazı bulunmuyor." : "Antrenman ve beslenme üzerine yazılar hazırlanıyor."}
         </EmptyState>
       )}
       {pages > 1 ? (
         <nav aria-label="Sayfalama" className="mt-14 flex items-center justify-center gap-2">
           {page > 1 ? (
-            <Link href={href(page - 1, category)} rel="prev" aria-label="Önceki sayfa" className={buttonClass("outline", "sm", "size-10 px-0 text-white")}>
+            <Link href={href(page - 1, category)} rel="prev" aria-label="Önceki sayfa" className={buttonClass("outline", "sm", "size-11 px-0")}>
               <ChevronLeftIcon size={18} />
             </Link>
           ) : null}
-          <span className="px-3 text-sm text-ink-400">
+          <span className="px-3 text-sm text-ink-700">
             Sayfa {page} / {pages}
           </span>
           {page < pages ? (
-            <Link href={href(page + 1, category)} rel="next" aria-label="Sonraki sayfa" className={buttonClass("outline", "sm", "size-10 px-0 text-white")}>
+            <Link href={href(page + 1, category)} rel="next" aria-label="Sonraki sayfa" className={buttonClass("outline", "sm", "size-11 px-0")}>
               <ChevronRightIcon size={18} />
             </Link>
           ) : null}
@@ -90,8 +91,8 @@ async function Posts({ searchParams }: { searchParams: PageProps<"/blog">["searc
 export default function BlogPage({ searchParams }: PageProps<"/blog">) {
   return (
     <>
-      <PageHero eyebrow="Blog" title={<>Antrenman <span className="text-red-600">notları</span></>} description="Antrenman, beslenme ve toparlanma üzerine pratik bilgiler." />
-      <Section tone="dark" className="pt-6!">
+      <PageHero eyebrow="Antrenman" title="Notları" backdrop={<HeroBackdrop slug="fitness" />} description="Antrenman, beslenme ve toparlanma üzerine pratik bilgiler." />
+      <Section tone="light" dots className="pb-28! sm:pb-40!">
         <Container>
           <Suspense fallback={<Skeleton className="h-[32rem]" />}>
             <Posts searchParams={searchParams} />

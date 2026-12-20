@@ -4,7 +4,10 @@ import { Suspense } from "react";
 import { getPublishedTrainers } from "@/server/queries/public";
 import { TrainerCard } from "@/components/site/cards";
 import { Container, EmptyState, PageHero, Section } from "@/components/site/section";
+import { HeroBackdrop } from "@/components/site/hero-backdrop";
 import { CtaBand } from "@/components/site/cta-band";
+import { cx } from "@/components/ui/cx";
+import { ArrowUpRightIcon } from "@/components/ui/icons";
 import { buttonClass } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -13,6 +16,8 @@ export const metadata: Metadata = {
   description: "Demirezen Gym kişisel antrenör (PT) ve eğitmen kadrosu — Atakum / Samsun.",
   alternates: { canonical: "/egitmenler" },
 };
+
+const FILL: Record<number, string> = { 1: "lg:col-span-3", 2: "min-[480px]:col-span-2", 3: "" };
 
 async function List() {
   const trainers = await getPublishedTrainers();
@@ -30,6 +35,16 @@ async function List() {
           <TrainerCard trainer={t} level={2} />
         </li>
       ))}
+      {/* Ekip tamamlanana kadar satırdaki boşluğu dolduran karo */}
+      {trainers.length < 4 ? (
+        <li className={cx(FILL[trainers.length])}>
+          <Link href="/ucretsiz-deneme" className="group flex h-full min-h-72 flex-col justify-end bg-red-600 p-6 text-white transition-colors hover:bg-red-700 sm:p-8">
+            <span className="font-script text-3xl sm:text-4xl">İlk antrenmanda</span>
+            <span className="mt-1 font-display text-4xl sm:text-5xl">Yüz yüze tanış</span>
+            <ArrowUpRightIcon size={26} className="mt-4 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
+          </Link>
+        </li>
+      ) : null}
     </ul>
   );
 }
@@ -37,8 +52,8 @@ async function List() {
 export default function TrainersPage() {
   return (
     <>
-      <PageHero eyebrow="Eğitmenler" title={<>Yanında <span className="text-red-600">bir ekip</span></>} description="Tekniğini düzelten, yüklemeni planlayan, ilerlemeni takip eden eğitmenler." />
-      <Section tone="dark" className="pt-8!">
+      <PageHero eyebrow="Yanında bir ekip" title="Eğitmenler" backdrop={<HeroBackdrop slug="vucut-gelistirme" />} description="Tekniğini düzelten, yüklemeni planlayan, ilerlemeni takip eden eğitmenler." />
+      <Section tone="light" dots className="pb-28! sm:pb-40!">
         <Container>
           <Suspense fallback={<Skeleton className="h-[30rem]" />}>
             <List />

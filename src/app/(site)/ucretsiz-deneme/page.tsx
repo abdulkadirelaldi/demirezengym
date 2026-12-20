@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { getPublishedPlans } from "@/server/queries/public";
 import { Container, PageHero, Section } from "@/components/site/section";
+import { FooterBrush } from "@/components/site/brush";
+import { HeroBackdrop } from "@/components/site/hero-backdrop";
 import { LeadForm } from "@/components/site/forms/lead-form";
 import { CheckIcon } from "@/components/ui/icons";
 
@@ -33,27 +35,27 @@ async function Form({ searchParams }: { searchParams: PageProps<"/ucretsiz-denem
 export default function TrialPage({ searchParams }: PageProps<"/ucretsiz-deneme">) {
   return (
     <>
-      <PageHero eyebrow="Ücretsiz deneme" title={<>İlk antrenman <span className="text-red-600">bizden</span></>} description="Salonu gez, ekipmanları dene, hedefini eğitmenle konuş. Karar vermek için acele yok." />
-      <Section tone="dark" className="pt-6!">
+      <PageHero eyebrow="Ücretsiz deneme" title="İlk antrenman bizden" backdrop={<HeroBackdrop slug="fitness" />} description="Salonu gez, ekipmanları dene, hedefini eğitmenle konuş. Karar vermek için acele yok." />
+      <Section tone="light" dots>
         <Container className="grid gap-10 lg:grid-cols-[1fr_1.4fr]">
           <div>
             <ol className="space-y-4">
               {STEPS.map((s, i) => (
-                <li key={s} className="flex items-center gap-4 rounded-2xl border border-ink-700 bg-ink-900 p-5">
+                <li key={s} className="flex items-center gap-4 border-2 border-ink-950 bg-white p-5">
                   <span className="font-display text-3xl text-red-600">{String(i + 1).padStart(2, "0")}</span>
                   <span className="font-semibold">{s}</span>
                 </li>
               ))}
             </ol>
-            <ul className="mt-8 space-y-3 text-sm text-ink-200">
+            <ul className="mt-8 space-y-3 text-sm text-ink-700">
               {["Ücretsiz, taahhütsüz", "Yanına spor kıyafeti, havlu ve su al", "Sağlık bilgisi paylaşmana gerek yok"].map((t) => (
                 <li key={t} className="flex items-center gap-2.5">
-                  <CheckIcon size={18} className="text-red-500" /> {t}
+                  <CheckIcon size={18} className="text-red-600" /> {t}
                 </li>
               ))}
             </ul>
           </div>
-          <div className="rounded-card border border-ink-700 bg-ink-900 p-6 sm:p-10">
+          <div className="surface-dark bg-ink-950 p-6 text-white sm:p-10 lg:self-start">
             {/* Fallback statik kabukta: JS kapalıyken de form görünür ve gönderilebilir */}
             <Suspense fallback={<LeadForm source="TRIAL" />}>
               <Form searchParams={searchParams} />
@@ -61,6 +63,7 @@ export default function TrialPage({ searchParams }: PageProps<"/ucretsiz-deneme"
           </div>
         </Container>
       </Section>
+      <FooterBrush />
     </>
   );
 }

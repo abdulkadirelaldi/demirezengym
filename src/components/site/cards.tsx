@@ -9,31 +9,23 @@ import { ServiceIcon } from "./service-icon";
 
 export type HeadingLevel = 2 | 3;
 
-export function ServiceCard({ service, level = 3 }: { service: ServiceListItem; level?: HeadingLevel }) {
+/** Siyah-beyaz 4:5 fotoğraf + altta başlık. `detailed`: özet metni de gösterilir (Hizmetler sayfası). */
+export function ServiceCard({ service, level = 3, detailed = false }: { service: ServiceListItem; level?: HeadingLevel; detailed?: boolean }) {
   const H = `h${level}` as const;
   return (
-    <Link
-      href={`/hizmetler/${service.slug}`}
-      className="group relative flex h-full flex-col overflow-hidden rounded-card border border-ink-700 bg-ink-900 text-white transition-colors hover:border-red-600/70"
-    >
-      <div className="relative aspect-[4/3] overflow-hidden">
-        {service.cover ? (
-          <MediaImage media={service.cover} alt="" sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw" className="size-full object-cover transition-transform duration-700 group-hover:scale-105" />
-        ) : (
-          <MediaPlaceholder className="size-full" />
-        )}
-        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-ink-900 via-ink-900/20 to-transparent" />
-        <span className="absolute right-4 bottom-4 inline-flex size-12 items-center justify-center rounded-full bg-red-600 text-white shadow-glow">
-          <ServiceIcon icon={service.icon} size={22} />
+    <Link href={`/hizmetler/${service.slug}`} className="group relative block aspect-[4/5] overflow-hidden bg-ink-950 text-white">
+      {service.cover ? (
+        <MediaImage media={service.cover} alt="" sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw" className="photo-bw size-full object-cover transition-transform duration-500 group-hover:scale-105" />
+      ) : (
+        <span aria-hidden="true" className="absolute inset-0 flex items-center justify-center pb-16 text-white/15">
+          <ServiceIcon icon={service.icon} size={150} strokeWidth={1} />
         </span>
-      </div>
-      <div className="flex flex-1 flex-col p-6">
-        <H className="font-display text-2xl">{service.title}</H>
-        <p className="mt-3 flex-1 text-sm leading-relaxed text-ink-400">{service.summary}</p>
-        <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-red-500">
-          İncele
-          <ArrowUpRightIcon size={16} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-        </span>
+      )}
+      <span aria-hidden="true" className={`absolute inset-0 bg-gradient-to-t to-transparent ${detailed ? "from-ink-950 via-ink-950/55" : "from-ink-950/85 via-ink-950/10"}`} />
+      <div className="absolute inset-x-5 bottom-5 sm:inset-x-6 sm:bottom-6">
+        <H className="font-display text-3xl">{service.title}</H>
+        {detailed ? <p className="mt-2 text-sm leading-relaxed text-ink-200">{service.summary}</p> : null}
+        <ArrowUpRightIcon size={22} className="mt-3 text-red-500 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
       </div>
     </Link>
   );
@@ -43,14 +35,14 @@ export function TrainerCard({ trainer, level = 3 }: { trainer: TrainerListItem; 
   const H = `h${level}` as const;
   const ig = safeExternalUrl(trainer.instagramUrl);
   return (
-    <article className="group relative overflow-hidden rounded-card border border-ink-700 bg-ink-900 text-white">
+    <article className="group relative overflow-hidden bg-ink-950 text-white">
       <Link href={`/egitmenler/${trainer.slug}`} className="block">
         <div className="relative aspect-[3/4] overflow-hidden">
           {trainer.photo ? (
-            <MediaImage media={trainer.photo} alt={trainer.photo.alt || trainer.name} sizes="(min-width: 1024px) 300px, 50vw" className="size-full object-cover transition-transform duration-700 group-hover:scale-105" />
+            <MediaImage media={trainer.photo} alt={trainer.photo.alt || trainer.name} sizes="(min-width: 1024px) 300px, 50vw" className="photo-bw size-full object-cover transition-transform duration-500 group-hover:scale-105" />
           ) : (
             <div className="bg-hero flex size-full items-center justify-center">
-              <span aria-hidden="true" className="font-display text-5xl text-white/20">{initials(trainer.name)}</span>
+              <span aria-hidden="true" className="font-display text-5xl text-white/40">{initials(trainer.name)}</span>
             </div>
           )}
           <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-ink-950 via-ink-950/10 to-transparent" />
@@ -70,7 +62,7 @@ export function TrainerCard({ trainer, level = 3 }: { trainer: TrainerListItem; 
         </div>
       </Link>
       {ig ? (
-        <a href={ig} target="_blank" rel="noopener noreferrer" aria-label={`${trainer.name} Instagram (yeni sekmede açılır)`} className="glass absolute top-4 right-4 inline-flex size-10 items-center justify-center rounded-full text-white hover:text-red-400">
+        <a href={ig} target="_blank" rel="noopener noreferrer" aria-label={`${trainer.name} Instagram (yeni sekmede açılır)`} className="glass absolute top-4 right-4 inline-flex size-11 items-center justify-center text-white hover:bg-red-600">
           <InstagramIcon size={18} />
         </a>
       ) : null}
@@ -81,10 +73,10 @@ export function TrainerCard({ trainer, level = 3 }: { trainer: TrainerListItem; 
 export function PostCard({ post, level = 3 }: { post: PostListItem; level?: HeadingLevel }) {
   const H = `h${level}` as const;
   return (
-    <Link href={`/blog/${post.slug}`} className="group flex h-full flex-col overflow-hidden rounded-card border border-current/12 bg-current/[0.03] transition-colors hover:border-red-600/60">
+    <Link href={`/blog/${post.slug}`} className="group flex h-full flex-col overflow-hidden border-2 border-ink-950 bg-white transition-colors hover:border-red-600">
       <div className="relative aspect-[16/10] overflow-hidden">
         {post.cover ? (
-          <MediaImage media={post.cover} alt="" sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw" className="size-full object-cover transition-transform duration-700 group-hover:scale-105" />
+          <MediaImage media={post.cover} alt="" sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw" className="photo-bw size-full object-cover transition-transform duration-500 group-hover:scale-105" />
         ) : (
           <MediaPlaceholder className="size-full" />
         )}
@@ -94,7 +86,7 @@ export function PostCard({ post, level = 3 }: { post: PostListItem; level?: Head
           {post.category ? <Badge tone="red">{post.category}</Badge> : null}
           <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>
         </p>
-        <H className="mt-4 text-xl leading-snug font-bold text-balance group-hover:text-red-600 [.surface-light_&]:group-hover:text-red-700">{post.title}</H>
+        <H className="mt-4 font-display text-2xl text-balance group-hover:text-red-600 [.surface-light_&]:group-hover:text-red-700">{post.title}</H>
         <p className="mt-3 line-clamp-3 flex-1 text-sm leading-relaxed text-current/70">{post.excerpt}</p>
       </div>
     </Link>
@@ -104,7 +96,7 @@ export function PostCard({ post, level = 3 }: { post: PostListItem; level?: Head
 export function TestimonialCard({ item }: { item: TestimonialItem }) {
   const rating = item.rating ? Math.max(0, Math.min(5, Math.round(item.rating))) : 0;
   return (
-    <figure className="flex h-full flex-col rounded-card border border-current/12 bg-current/[0.03] p-7">
+    <figure className="flex h-full flex-col border-2 border-ink-950 bg-white p-7">
       <QuoteIcon size={30} className="text-red-600" />
       {rating ? (
         <p className="mt-4 flex gap-0.5 text-red-600" role="img" aria-label={`5 üzerinden ${rating} puan`}>
@@ -115,7 +107,7 @@ export function TestimonialCard({ item }: { item: TestimonialItem }) {
       ) : null}
       <blockquote className="mt-4 flex-1 leading-relaxed text-current/85">“{item.content}”</blockquote>
       <figcaption className="mt-6 flex items-center gap-3">
-        <span aria-hidden="true" className="inline-flex size-10 items-center justify-center rounded-full bg-red-600 text-sm font-bold text-white">
+        <span aria-hidden="true" className="inline-flex size-10 items-center justify-center bg-red-600 text-sm font-bold text-white">
           {initials(item.name)}
         </span>
         <span>

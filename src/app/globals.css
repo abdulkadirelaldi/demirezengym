@@ -29,7 +29,7 @@
   --color-ink-50: #f6f6f7; /* açık bölüm zemini */
 
   --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
-  /* 2026-12-02 kurumsal yeniden tasarım: başlıklar Inter (sade, normal harf); Anton yalnızca logoda (font-brand). */
+  /* Varsayılan başlık Inter (panel + üye). Public site 2026-12-20'den beri "Atletik": bkz. en alttaki .site-theme. */
   --font-display: var(--font-body), ui-sans-serif, system-ui, sans-serif;
   --font-brand: var(--font-heading), Impact, ui-sans-serif, sans-serif;
 
@@ -70,17 +70,18 @@
   }
 }
 
-/* Kurumsal başlık: Inter, kalın, normal harf, hafif sıkı aralık. (Eski Anton/büyük harf düzeni 2026-12-02'de kaldırıldı.) */
+/* Başlık: panel ve üye alanında Inter (varsayılanlar); public sitede .site-theme değişkenleriyle Anton + büyük harf. */
 @utility font-display {
   font-family: var(--font-display);
-  font-weight: 650;
-  letter-spacing: -0.025em;
-  line-height: 1.12;
+  font-weight: var(--display-weight, 650);
+  letter-spacing: var(--display-tracking, -0.025em);
+  text-transform: var(--display-case, none);
+  line-height: var(--display-leading, 1.12);
   /* text-5xl vb. boyut sınıfları satır aralığını var(--tw-leading, 1) ile verir; değişken olmadan 1.0'a döner. */
-  --tw-leading: 1.12;
+  --tw-leading: var(--display-leading, 1.12);
 }
 
-/* Logo yazısı (Anton, büyük harf) — yalnızca logo.tsx */
+/* Logo yazısı (Anton, büyük harf) */
 @utility font-brand {
   font-family: var(--font-brand);
   text-transform: uppercase;
@@ -114,4 +115,67 @@
   border: 1px solid rgb(255 255 255 / 0.14);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
+}
+
+/* Kırmızı el yazısı vurgu satırı (Kaushan Script) — başlığın üst satırı */
+@utility font-script {
+  font-family: var(--font-script), cursive;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.2;
+  --tw-leading: 1.2;
+}
+
+/* Kırık beyaz bölümlerde nokta dokusu */
+@utility bg-dots {
+  background-image: radial-gradient(circle, rgb(0 0 0 / 0.09) 1.5px, transparent 1.6px);
+  background-size: 14px 14px;
+}
+
+/* Siyah-beyaz, sert kontrastlı fotoğraf */
+@utility photo-bw {
+  filter: grayscale(1) contrast(1.25) brightness(0.9);
+}
+
+/*
+ * "Atletik" tasarım (müşteri seçimi, 2026-12-20) — yalnızca public site (SiteShell) bu sınıfı taşır.
+ * Panel ve üye alanı aynı bileşenleri varsayılan değerlerle kullanır, görünümleri değişmez.
+ */
+.site-theme {
+  --color-ink-950: #000000;
+  --color-ink-900: #0a0a0a;
+  --color-ink-50: #f5f5f0;
+
+  --radius-card: 0px;
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+  --radius-2xl: 0px;
+  --radius-3xl: 0px;
+
+  --font-display: var(--font-heading), Impact, ui-sans-serif, sans-serif;
+  --display-weight: 400;
+  --display-tracking: 0.02em;
+  --display-case: uppercase;
+  --display-leading: 1.15;
+
+  --btn-px-lg: 1.5rem;
+}
+.site-theme .bg-hero {
+  background: var(--color-ink-950);
+}
+.site-theme .dg-btn {
+  border-radius: 0;
+  box-shadow: none;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  line-height: 1.25;
+  text-align: center;
+  text-transform: uppercase;
+  white-space: normal;
+}
+.site-theme .dg-chip {
+  border-radius: 0;
 }

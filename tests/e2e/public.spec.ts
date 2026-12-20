@@ -76,13 +76,21 @@ test("JSON-LD: geçerli JSON, ExerciseGym/LocalBusiness; blogda BlogPosting", as
 test.describe("ana sayfa", () => {
   test("hero görünür, CTA'lar çalışır", async ({ page }) => {
     await page.goto("/");
-    const hero = page.getByRole("region", { name: /Demirezen Gym/ }).first();
+    const hero = page.locator('section[aria-labelledby="hero-title"]');
     await expect(hero).toBeVisible();
-    await expect(hero.getByRole("link", { name: "Ücretsiz Deneme" })).toBeVisible();
+    await expect(hero.getByRole("link", { name: "Hemen başla" })).toHaveAttribute("href", "/ucretsiz-deneme");
     const box = await hero.boundingBox();
     expect(box!.height).toBeGreaterThan(400);
-    await hero.getByRole("link", { name: "Programını Bul" }).click();
+    await hero.getByRole("link", { name: "Programını bul" }).click();
     await expect(page).toHaveURL(/\/program-testi$/);
+  });
+
+  test("SSS yanıtları Markdown olarak çizilir, ham ** görünmez", async ({ page }) => {
+    await page.goto("/");
+    const faq = page.locator("#sss");
+    await faq.locator("details").evaluateAll((all) => all.forEach((d) => d.setAttribute("open", "")));
+    await expect(faq.locator("strong").first()).toBeVisible();
+    expect(await faq.innerText()).not.toContain("**");
   });
 
   for (const width of [360, 375, 1440]) {

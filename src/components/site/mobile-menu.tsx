@@ -57,7 +57,7 @@ export function MobileMenu() {
   const close = () => setOpen(false);
 
   const panel = (
-    <div id={panelId} ref={panelRef} hidden={!open} className="bg-hero fixed inset-0 z-[35] overflow-y-auto px-4 pt-24 pb-10 lg:hidden">
+    <div id={panelId} ref={panelRef} hidden={!open} className="site-theme fixed inset-0 z-[35] bg-ink-950 text-white overflow-y-auto px-4 pt-24 pb-10 lg:hidden">
       <nav aria-label="Mobil menü">
         <ul className="border-t border-white/10">
           {[{ href: "/", label: "Ana Sayfa" }, ...ALL_LINKS].map((l, i) => {
@@ -68,7 +68,7 @@ export function MobileMenu() {
                   href={l.href}
                   onClick={close}
                   aria-current={active ? "page" : undefined}
-                  className={cx("flex items-center justify-between py-3.5 font-display text-2xl transition-colors", active ? "text-red-500" : "text-white hover:text-red-500")}
+                  className={cx("flex items-center justify-between py-3.5 font-display text-3xl transition-colors", active ? "text-red-500" : "text-white hover:text-red-500")}
                 >
                   {l.label}
                   <ArrowUpRightIcon size={20} className="text-ink-400" />
@@ -102,7 +102,7 @@ export function MobileMenu() {
         aria-controls={panelId}
         aria-label={open ? "Menüyü kapat" : "Menüyü aç"}
         onClick={() => setOpen((v) => !v)}
-        className="relative z-[36] inline-flex size-11 items-center justify-center rounded-full border border-white/15 bg-ink-950/60 text-white backdrop-blur transition-colors hover:border-red-500"
+        className="relative z-[36] inline-flex size-11 items-center justify-center border border-white/25 bg-ink-950/60 text-white transition-colors hover:border-red-500"
       >
         {open ? <CloseIcon size={20} /> : <MenuIcon size={20} />}
       </button>

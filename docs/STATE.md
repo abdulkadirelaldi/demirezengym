@@ -43,3 +43,12 @@ Not: /blog ve /program-testi LCP (lab) 3.1–3.3s; LCP öğesi yer tutucu siluet
   tasarlanacak). Panel: Üyeler/Dersler/Referanslar menüde "Yakında", sayfalar bilgi kutusu; özet ve aday detayında üye/ders
   kısımları gizli. Site: Üye Girişi bağlantıları, ana sayfa ders programı, menüdeki Ders Programı gizli; /uye→/,
   /davet/*, /ders-programi → /ucretsiz-deneme (307). Adaylar açık. Not: e2e'deki üye/rezervasyon/davet senaryoları bu modda geçmez.
+
+## Atletik tasarım tüm siteye uygulandı (2026-12-20) — dal `atletik`, YAYINDA DEĞİL
+- Müşteri 2 numaralı tasarımı (Atletik) seçti. Ana sayfa + tüm iç sayfalar bu dile geçti; panel ve üye alanı aynı kaldı (bkz. CLAUDE.md "Tasarım dili").
+- SSS yanıtları artık Markdown çiziliyor; "1.4K+ Topluluk" istatistiği kalktı (gerçek üye sayısı gelince panelden eklenir).
+- Doğrulama: lint ✓ · typecheck ✓ · vitest 405/405 ✓ · 22 sayfa × 360/375/1024/1440: taşma, JS hatası ve ciddi axe ihlali yok.
+  E2E public + a11y: kalan hatalar yalnızca salon modülü kapalıyken yönlenen /davet ve /ders-programi senaryoları. Yüklü Chrome ile: `E2E_CHANNEL=chrome`.
+- Yerel önizleme: `pnpm build && bash scripts/yerel-onizleme.sh` → http://localhost:3530
+- Yayın sırası: onay → `master`'a birleştir → sunucu DB yedeği → `deploy/atletik-icerik.sql` → `deploy/sunucu/gonder.sh` (build anında DB okunduğu için SQL önce).
+- Yayından sonra: `/tasarim`, `/tasarim/2`, `/tasarim/3` ve `components/tasarim` kaldırılacak.

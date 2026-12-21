@@ -34,7 +34,11 @@ const SHORT_SUFFIX = ` | ${SITE.shortName}`;
  */
 export function fitTitle(title: string): Metadata["title"] {
   if (/demirezen/i.test(title)) return { absolute: title };
-  return title.length + SUFFIX.length > TITLE_MAX ? { absolute: `${title}${SHORT_SUFFIX}` } : title;
+  if (title.length + SUFFIX.length <= TITLE_MAX) return title;
+  // Alt başlıklı uzun başlıklarda ("X: Y", "X – Y") arama sonucunda ana kısım + marka gösterilir.
+  const main = title.split(/\s*[:–—|]\s+/)[0].trim();
+  const short = main.length >= 20 && main.length < title.length ? main : title;
+  return { absolute: `${short}${SHORT_SUFFIX}` };
 }
 
 /** Panelden kısa girilmiş açıklamaları konumla tamamlar (arama sonucunda ~110–160 karakter idealdir). */

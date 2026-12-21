@@ -5,7 +5,9 @@ describe("seo yardımcıları", () => {
   it("marka her başlıkta kalır; uzun başlıkta kısa ek kullanılır", () => {
     expect(fitTitle("Kısa başlık")).toBe("Kısa başlık");
     const long = "Yeni Başlayanlar İçin İlk 4 Hafta: Salona Alışma Rehberi";
-    expect(fitTitle(long)).toEqual({ absolute: `${long} | Demirezen` });
+    expect(fitTitle(long)).toEqual({ absolute: "Yeni Başlayanlar İçin İlk 4 Hafta | Demirezen" });
+    const noSub = "Reformer pilates ile duruş bozukluklarını düzeltmenin yolları";
+    expect(fitTitle(noSub)).toEqual({ absolute: `${noSub} | Demirezen` });
     expect(fitTitle("Demirezen Gym hakkında")).toEqual({ absolute: "Demirezen Gym hakkında" });
   });
 

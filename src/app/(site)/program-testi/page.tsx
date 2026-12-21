@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { Container, Eyebrow } from "@/components/site/section";
 import { QuizWizard } from "@/components/site/quiz/quiz-wizard";
 import { buttonClass } from "@/components/ui/button";
 
-export const metadata: Metadata = {
-  title: "Sana Uygun Program Testi",
-  description: "6 soruda hedefine, seviyene ve zamanına uygun antrenman programını bul. Kişisel veri istemeden anında sonuç — Demirezen Gym, Atakum / Samsun.",
-  alternates: { canonical: "/program-testi" },
-};
+export const metadata: Metadata = pageMetadata({
+  title: "Sana Uygun Antrenman Programı Testi",
+  description: "6 soruda hedefine, seviyene ve zamanına uygun antrenman programını bul. Kişisel veri istemeden anında sonuç — Demirezen Gym, Atakum.",
+  path: "/program-testi",
+});
 
 export default function QuizPage() {
   return (

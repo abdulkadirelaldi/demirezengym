@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { Suspense } from "react";
 import { getPublishedPlans } from "@/server/queries/public";
@@ -11,11 +12,11 @@ import { cx } from "@/components/ui/cx";
 import { buttonClass } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 
-export const metadata: Metadata = {
-  title: "Paketler ve Üyelik",
-  description: "Demirezen Gym üyelik paketleri: aylık, 3 aylık, 6 aylık, yıllık ve PT seans paketleri. Atakum / Samsun.",
-  alternates: { canonical: "/paketler" },
-};
+export const metadata: Metadata = pageMetadata({
+  title: "Spor Salonu Üyelik Paketleri – Atakum",
+  description: "Demirezen Gym üyelik paketleri: aylık, 3 aylık, 6 aylık, yıllık üyelik ve PT seans paketleri. Ödeme salonda; önce ücretsiz deneme günü.",
+  path: "/paketler",
+});
 
 const PLAN_FAQ = [
   { id: "p1", question: "Ödemeyi nasıl yapıyorum?", answer: "Site üzerinden ödeme alınmaz. Paketini seçip talep bırakırsan seni ararız; ödeme ve kayıt salonda yapılır." },
@@ -50,7 +51,7 @@ async function List() {
 export default function PlansPage() {
   return (
     <>
-      <PageHero eyebrow="Sana uyan" title="Üyelikler" backdrop={<HeroBackdrop slug="fitness" />} description="Ödeme salonda yapılır. Paketini seç, bilgilerini bırak; başlangıcı birlikte planlayalım." />
+      <PageHero eyebrow="Sana uyan" title="Üyelikler" backdrop={<HeroBackdrop slug="fitness" priority />} description="Ödeme salonda yapılır. Paketini seç, bilgilerini bırak; başlangıcı birlikte planlayalım." />
       <Section tone="light" dots>
         <Container>
           <Suspense fallback={<Skeleton className="h-[32rem]" />}>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { SALON_MODULE_ACTIVE } from "@/lib/features";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -15,11 +16,11 @@ import {
 import { nextDays } from "@/components/site/schedule-days";
 import { Skeleton } from "@/components/ui/skeleton";
 
-export const metadata: Metadata = {
-  title: { absolute: SITE.title },
+export const metadata: Metadata = pageMetadata({
+  title: SITE.title,
   description: SITE.description,
-  alternates: { canonical: "/" },
-};
+  path: "/",
+});
 
 async function HeroData() {
   return <Hero settings={await getSiteSettings()} />;

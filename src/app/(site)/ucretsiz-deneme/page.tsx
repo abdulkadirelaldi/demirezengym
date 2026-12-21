@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { Suspense } from "react";
 import { getPublishedPlans } from "@/server/queries/public";
 import { Container, PageHero, Section } from "@/components/site/section";
@@ -7,11 +8,11 @@ import { HeroBackdrop } from "@/components/site/hero-backdrop";
 import { LeadForm } from "@/components/site/forms/lead-form";
 import { CheckIcon } from "@/components/ui/icons";
 
-export const metadata: Metadata = {
-  title: "Ücretsiz Deneme Günü",
-  description: "Demirezen Gym'de ücretsiz deneme günü al: salonu gez, ekipmanları dene, hedefini eğitmenle konuş. Atakum / Samsun.",
-  alternates: { canonical: "/ucretsiz-deneme" },
-};
+export const metadata: Metadata = pageMetadata({
+  title: "Ücretsiz Deneme Günü – Atakum Spor Salonu",
+  description: "Atakum'daki Demirezen Gym'de ücretsiz deneme günü al: salonu gez, ekipmanları dene, hedefini eğitmenle konuş. Taahhüt yok.",
+  path: "/ucretsiz-deneme",
+});
 
 const STEPS = ["Formu doldur", "Seni arayıp günü planlayalım", "Salona gel, antrenmanını yap"];
 
@@ -35,7 +36,7 @@ async function Form({ searchParams }: { searchParams: PageProps<"/ucretsiz-denem
 export default function TrialPage({ searchParams }: PageProps<"/ucretsiz-deneme">) {
   return (
     <>
-      <PageHero eyebrow="Ücretsiz deneme" title="İlk antrenman bizden" backdrop={<HeroBackdrop slug="fitness" />} description="Salonu gez, ekipmanları dene, hedefini eğitmenle konuş. Karar vermek için acele yok." />
+      <PageHero eyebrow="Ücretsiz deneme" title="İlk antrenman bizden" backdrop={<HeroBackdrop slug="fitness" priority />} description="Salonu gez, ekipmanları dene, hedefini eğitmenle konuş. Karar vermek için acele yok." />
       <Section tone="light" dots>
         <Container className="grid gap-10 lg:grid-cols-[1fr_1.4fr]">
           <div>

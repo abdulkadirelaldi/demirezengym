@@ -52,3 +52,13 @@ Not: /blog ve /program-testi LCP (lab) 3.1–3.3s; LCP öğesi yer tutucu siluet
 - Yerel önizleme: `pnpm build && bash scripts/yerel-onizleme.sh` → http://localhost:3530
 - Yayın sırası: onay → `master`'a birleştir → sunucu DB yedeği → `deploy/atletik-icerik.sql` → `deploy/sunucu/gonder.sh` (build anında DB okunduğu için SQL önce).
 - Yayından sonra: `/tasarim`, `/tasarim/2`, `/tasarim/3` ve `components/tasarim` kaldırılacak.
+
+## SEO çalışması (2026-12-21) — dal `atletik`
+- `src/lib/seo.ts` `pageMetadata()`: her sayfada başlık (marka her zaman içinde, ≤60), 110–160 karakter açıklama, canonical, eksiksiz Open Graph (url/tür/dil/görsel) ve X kartı. Kısa panel açıklamaları konumla tamamlanır.
+- Başlıklar yerel aramaya göre yazıldı (ör. "Reformer Pilates – Atakum, Samsun", "Ücretsiz Deneme Günü – Atakum Spor Salonu").
+- Yapısal veri: her sayfada ExerciseGym + WebSite @graph (hizmet kataloğu, kurucu, logo, görseller); detaylarda Service / Person (sertifikalar) / BlogPosting + BreadcrumbList.
+- İçeriği boş Dönüşümler ve Galeri: noindex + site haritası dışında; ilk kayıt yayınlanınca kendiliğinden açılır.
+- Site haritasında görseller; robots.txt'de /tasarim, /tesekkurler, /form-hatasi kapalı; manifest; Atletik paylaşım görseli (public/brand/og-fon.jpg).
+- Sahiplik doğrulama: sunucu .env'ine GOOGLE_SITE_VERIFICATION / YANDEX_VERIFICATION / BING_VERIFICATION yazıp imajı yeniden derle.
+- Hız (mobil, yavaş 4G + 4x CPU): LCP / 1,6 sn · /hizmetler 4,4 → 1,8 sn · CLS ≈ 0.
+- Not: opengraph-image public/ dosyası okuduğu için standalone çıktısında da `public/` oluşur; kopyalama betikleri `public/.` ile birleştirir (Dockerfile COPY zaten birleştirir).

@@ -76,7 +76,13 @@ export function FeaturesSection() {
   return (
     <Section tone="light" labelledBy="neden-baslik" className="pb-24! sm:pb-32!">
       <Container>
-        <SectionHeading id="neden-baslik" align="center" eyebrow="Nasıl" title="#DahaGüçlü olursun" />
+        <SectionHeading
+          id="neden-baslik"
+          align="center"
+          eyebrow="Nasıl"
+          title="#DahaGüçlü olursun"
+          description="Atakum Körfez'de, Çilingiroğlu Caddesi üzerindeki salonumuzda fitness, vücut geliştirme, reformer pilates, crossfit, fizyoterapi ve sporcu beslenmesi tek çatı altında. Programın hedefine göre kurulur, kişisel antrenörün tekniğini düzeltir, ilerlemen düzenli ölçülür."
+        />
         <ul className="grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
           {FEATURES.map((f) => (
             <li key={f.t} className="flex gap-4">

@@ -15,6 +15,7 @@ rm -rf "$OUT"
 mkdir -p "$OUT/.next"
 cp -R "$ROOT/.next/standalone/." "$OUT/"
 cp -R "$ROOT/.next/static" "$OUT/.next/static"
-cp -R "$ROOT/public" "$OUT/public"
+mkdir -p "$OUT/public"
+cp -R "$ROOT/public/." "$OUT/public/"
 cd "$OUT"
 exec node server.js

@@ -7,9 +7,9 @@ export const SITE = {
   name: "Demirezen Gym",
   shortName: "Demirezen",
   domain: "demirezengym.com",
-  title: "Demirezen Gym | Atakum Samsun Spor Salonu",
+  title: "Demirezen Gym | Atakum Spor Salonu, Fitness ve Pilates",
   description:
-    "Atakum / Samsun'da fitness, vücut geliştirme, reformer pilates, crossfit, müsabaka hazırlığı, fizyoterapi ve sporcu beslenmesi. Kişisel antrenör (PT) desteği ve ücretsiz deneme günü.",
+    "Samsun Atakum Körfez'de spor salonu: fitness, vücut geliştirme, reformer pilates, crossfit ve kişisel antrenör (PT). Ücretsiz deneme günü al.",
   locale: "tr_TR",
   city: "Samsun",
   district: "Atakum",

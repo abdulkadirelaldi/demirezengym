@@ -32,7 +32,7 @@ mkdir -p "$OUT"
 cp -R .next/standalone/. "$OUT/"
 mkdir -p "$OUT/.next"
 cp -R .next/static "$OUT/.next/static"
-cp -R public "$OUT/public"
+mkdir -p "$OUT/public" && cp -R public/. "$OUT/public/"
 
 export NODE_ENV=production PORT HOSTNAME=localhost
 cd "$OUT"

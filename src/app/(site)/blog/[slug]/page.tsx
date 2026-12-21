@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
+import { Breadcrumbs } from "@/components/site/breadcrumbs";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -19,14 +21,17 @@ export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): P
   const { slug } = await params;
   const p = await getPostBySlug(slug);
   if (!p) return { title: "Yazı bulunamadı", robots: { index: false } };
-  const title = p.seoTitle || p.title;
-  const description = p.seoDescription || p.excerpt;
-  return {
-    title,
-    description,
-    alternates: { canonical: `/blog/${p.slug}` },
-    openGraph: { type: "article", title, description, publishedTime: p.publishedAt, modifiedTime: p.updatedAt, authors: [p.authorName], ...(p.cover ? { images: [p.cover.url] } : {}) },
-  };
+  return pageMetadata({
+    title: p.seoTitle || p.title,
+    description: p.seoDescription || p.excerpt,
+    path: `/blog/${p.slug}`,
+    type: "article",
+    publishedTime: p.publishedAt,
+    modifiedTime: p.updatedAt,
+    authors: [p.authorName],
+    section: p.category,
+    image: p.cover ? { url: p.cover.url, width: p.cover.width, height: p.cover.height, alt: p.title } : null,
+  });
 }
 
 async function PostView({ params }: { params: PageProps<"/blog/[slug]">["params"] }) {
@@ -49,8 +54,10 @@ async function PostView({ params }: { params: PageProps<"/blog/[slug]">["params"
           author: { "@type": "Person", name: p.authorName },
           publisher: { "@id": `${url}/#isletme`, "@type": "Organization", name: SITE.name },
           inLanguage: "tr-TR",
+          ...(p.category ? { articleSection: p.category } : {}),
         }}
       />
+      <Breadcrumbs items={[{ name: "Blog", path: "/blog" }, { name: p.title, path: `/blog/${p.slug}` }]} />
       <header className="surface-dark relative overflow-hidden bg-ink-950 pt-32 pb-28 text-white sm:pt-44 sm:pb-40">
         <Container className="max-w-4xl!">
           <Link href="/blog" className="inline-flex items-center gap-2 text-sm font-medium text-ink-200 hover:text-white">

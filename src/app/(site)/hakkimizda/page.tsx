@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { Suspense } from "react";
 import { getSiteSettings } from "@/server/queries/public";
 import { Markdown } from "@/components/markdown";
@@ -9,11 +10,11 @@ import { MediaVideo } from "@/components/site/media";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ADDRESS } from "@/content/site";
 
-export const metadata: Metadata = {
-  title: "Hakkımızda",
-  description: "Demirezen Gym: Atakum / Samsun Körfez'de modern ekipmanlı, uzman PT destekli spor salonu.",
-  alternates: { canonical: "/hakkimizda" },
-};
+export const metadata: Metadata = pageMetadata({
+  title: "Hakkımızda – Atakum Körfez Spor Salonu",
+  description: "Demirezen Gym: Atakum Körfez, Çilingiroğlu Caddesi'nde modern ekipmanlı, kişisel antrenör destekli spor salonu. Antrenman, beslenme ve takip.",
+  path: "/hakkimizda",
+});
 
 const PILLARS = [
   { n: "01", t: "Plan", d: "Hedefine ve seviyene göre kurulan program; rastgele antrenman yok." },
@@ -65,7 +66,7 @@ async function About() {
 export default function AboutPage() {
   return (
     <>
-      <PageHero eyebrow="Atakum'da" title="Modern antrenman merkezi" backdrop={<HeroBackdrop slug="fitness" />} description="Körfez, Çilingiroğlu Caddesi'nde; antrenman, beslenme ve takip tek çatı altında." />
+      <PageHero eyebrow="Atakum'da" title="Modern antrenman merkezi" backdrop={<HeroBackdrop slug="fitness" priority />} description="Körfez, Çilingiroğlu Caddesi'nde; antrenman, beslenme ve takip tek çatı altında." />
       <Suspense fallback={<Skeleton className="h-[40rem]" />}>
         <About />
       </Suspense>

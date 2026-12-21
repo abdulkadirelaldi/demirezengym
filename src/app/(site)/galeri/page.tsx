@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { Suspense } from "react";
 import { getGalleryItems } from "@/server/queries/public";
 import { Container, EmptyState, PageHero, Section } from "@/components/site/section";
@@ -10,11 +11,16 @@ import { SITE } from "@/content/site";
 import { InstagramIcon } from "@/components/ui/icons";
 import { buttonClass } from "@/components/ui/button";
 
-export const metadata: Metadata = {
-  title: "Galeri",
-  description: "Demirezen Gym salonundan kareler — ekipman, antrenman alanları ve reformer pilates stüdyosu.",
-  alternates: { canonical: "/galeri" },
-};
+/** İçerik yokken sayfa arama motorundan gizlenir (ince içerik); ilk kayıt yayınlanınca kendiliğinden açılır. */
+export async function generateMetadata(): Promise<Metadata> {
+  const empty = (await getGalleryItems()).length === 0;
+  return pageMetadata({
+    title: "Salondan Fotoğraflar – Atakum",
+    description: "Demirezen Gym salonundan kareler: serbest ağırlık ve makine alanı, fonksiyonel alan ve reformer pilates stüdyosu. Atakum Körfez, Samsun.",
+    path: "/galeri",
+    noindex: empty,
+  });
+}
 
 async function Grid() {
   const items = await getGalleryItems();
@@ -53,7 +59,7 @@ async function Grid() {
 export default function GalleryPage() {
   return (
     <>
-      <PageHero eyebrow="Salondan" title="Kareler" backdrop={<HeroBackdrop slug="fitness" />} />
+      <PageHero eyebrow="Salondan" title="Kareler" backdrop={<HeroBackdrop slug="fitness" priority />} />
       <Section tone="light" dots className="pb-28! sm:pb-40!">
         <Container>
           <Suspense fallback={<Skeleton className="h-[40rem]" />}>

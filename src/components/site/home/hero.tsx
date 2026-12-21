@@ -45,6 +45,7 @@ export function Hero({ settings }: { settings: PublicSettings | null }) {
       <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-ink-950 via-ink-950/70 to-ink-950/20" />
 
       <Container>
+        <p className="dg-rise mb-4 text-xs font-bold tracking-[0.25em] text-ink-200 uppercase">Atakum · Samsun spor salonu</p>
         <p className="dg-rise font-script text-4xl sm:text-6xl">
           {first}
           {title === HERO_DEFAULTS.title ? <span className="block text-red-600">{second}</span> : null}

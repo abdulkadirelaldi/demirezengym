@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { Suspense } from "react";
 import { getPublishedServices } from "@/server/queries/public";
@@ -10,11 +11,11 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { SERVICE_NAMES } from "@/content/site";
 import { ArrowUpRightIcon, DumbbellIcon } from "@/components/ui/icons";
 
-export const metadata: Metadata = {
-  title: "Hizmetler",
-  description: "Atakum / Samsun'da fitness, vücut geliştirme, reformer pilates, crossfit, müsabaka hazırlığı, fizyoterapi ve sporcu beslenmesi.",
-  alternates: { canonical: "/hizmetler" },
-};
+export const metadata: Metadata = pageMetadata({
+  title: "Fitness, Pilates ve PT Hizmetleri – Atakum",
+  description: "Atakum / Samsun'da fitness, vücut geliştirme, reformer pilates, crossfit, müsabaka hazırlığı, fizyoterapi ve sporcu beslenmesi tek salonda.",
+  path: "/hizmetler",
+});
 
 async function List() {
   const services = await getPublishedServices();
@@ -56,7 +57,7 @@ async function List() {
 export default function ServicesPage() {
   return (
     <>
-      <PageHero eyebrow="Hedefine göre" title="Hizmetler" backdrop={<HeroBackdrop slug="vucut-gelistirme" />} description="Hedefine göre seç; hangisinin sana uygun olduğundan emin değilsen program testi seni doğru yere yönlendirir." />
+      <PageHero eyebrow="Hedefine göre" title="Hizmetler" backdrop={<HeroBackdrop slug="vucut-gelistirme" priority />} description="Hedefine göre seç; hangisinin sana uygun olduğundan emin değilsen program testi seni doğru yere yönlendirir." />
       <Section tone="light" dots>
         <Container>
           <Suspense fallback={<Skeleton className="h-[36rem]" />}>

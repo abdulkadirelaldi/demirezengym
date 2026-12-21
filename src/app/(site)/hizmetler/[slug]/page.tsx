@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
+import { Breadcrumbs } from "@/components/site/breadcrumbs";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -20,12 +22,12 @@ export async function generateMetadata({ params }: PageProps<"/hizmetler/[slug]"
   const { slug } = await params;
   const s = await getServiceBySlug(slug);
   if (!s) return { title: "Hizmet bulunamadı", robots: { index: false } };
-  return {
-    title: `${s.title} — Atakum / Samsun`,
+  return pageMetadata({
+    title: `${s.title} – Atakum, Samsun`,
     description: s.seoDescription || s.summary,
-    alternates: { canonical: `/hizmetler/${s.slug}` },
-    openGraph: { title: s.title, description: s.seoDescription || s.summary, ...(s.cover ? { images: [s.cover.url] } : {}) },
-  };
+    path: `/hizmetler/${s.slug}`,
+    image: s.cover ? { url: s.cover.url, width: s.cover.width, height: s.cover.height, alt: s.title } : null,
+  });
 }
 
 async function Detail({ params }: { params: PageProps<"/hizmetler/[slug]">["params"] }) {
@@ -44,9 +46,12 @@ async function Detail({ params }: { params: PageProps<"/hizmetler/[slug]">["para
           description: s.summary,
           url: `${url}/hizmetler/${s.slug}`,
           areaServed: "Atakum, Samsun",
+          serviceType: s.title,
+          ...(s.cover ? { image: `${url}${s.cover.url}` } : {}),
           provider: { "@id": `${url}/#isletme`, name: SITE.name },
         }}
       />
+      <Breadcrumbs items={[{ name: "Hizmetler", path: "/hizmetler" }, { name: s.title, path: `/hizmetler/${s.slug}` }]} />
       <section className="relative isolate overflow-hidden bg-ink-950 pt-32 pb-24 text-white sm:pt-44 sm:pb-36">
         <Container>
           <Link href="/hizmetler" className="inline-flex items-center gap-2 text-sm font-medium text-ink-200 hover:text-white">

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { Suspense } from "react";
 import { getPublishedTrainers } from "@/server/queries/public";
@@ -11,11 +12,11 @@ import { ArrowUpRightIcon } from "@/components/ui/icons";
 import { buttonClass } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 
-export const metadata: Metadata = {
-  title: "Eğitmenler",
-  description: "Demirezen Gym kişisel antrenör (PT) ve eğitmen kadrosu — Atakum / Samsun.",
-  alternates: { canonical: "/egitmenler" },
-};
+export const metadata: Metadata = pageMetadata({
+  title: "Kişisel Antrenör (PT) ve Eğitmenler – Atakum",
+  description: "Demirezen Gym'in kişisel antrenör (PT) ve eğitmen kadrosu: tekniğini düzelten, programını kuran, ilerlemeni takip eden ekip. Atakum / Samsun.",
+  path: "/egitmenler",
+});
 
 const FILL: Record<number, string> = { 1: "lg:col-span-3", 2: "min-[480px]:col-span-2", 3: "" };
 
@@ -52,7 +53,7 @@ async function List() {
 export default function TrainersPage() {
   return (
     <>
-      <PageHero eyebrow="Yanında bir ekip" title="Eğitmenler" backdrop={<HeroBackdrop slug="vucut-gelistirme" />} description="Tekniğini düzelten, yüklemeni planlayan, ilerlemeni takip eden eğitmenler." />
+      <PageHero eyebrow="Yanında bir ekip" title="Eğitmenler" backdrop={<HeroBackdrop slug="vucut-gelistirme" priority />} description="Tekniğini düzelten, yüklemeni planlayan, ilerlemeni takip eden eğitmenler." />
       <Section tone="light" dots className="pb-28! sm:pb-40!">
         <Container>
           <Suspense fallback={<Skeleton className="h-[30rem]" />}>

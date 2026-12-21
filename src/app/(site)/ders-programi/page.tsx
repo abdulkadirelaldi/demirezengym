@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -13,11 +14,11 @@ import { Badge } from "@/components/ui/badge";
 import { UserIcon } from "@/components/ui/icons";
 import { Skeleton } from "@/components/ui/skeleton";
 
-export const metadata: Metadata = {
-  title: "Ders Programı",
+export const metadata: Metadata = pageMetadata({
+  title: "Grup Dersi Programı – Atakum",
   description: "Demirezen Gym haftalık grup dersi programı ve kalan kontenjanlar: reformer pilates, crossfit ve daha fazlası. Atakum / Samsun.",
-  alternates: { canonical: "/ders-programi" },
-};
+  path: "/ders-programi",
+});
 
 async function Week() {
   // Kalan kontenjan anlık; istek anında okunur
@@ -39,7 +40,7 @@ async function Week() {
 export default function SchedulePage() {
   return (
     <>
-      <PageHero eyebrow="Bu hafta" title="Ders programı" backdrop={<HeroBackdrop slug="reformer-pilates" />} description="Grup derslerinde kontenjan sınırlı. Rezervasyon üye portalından yapılır.">
+      <PageHero eyebrow="Bu hafta" title="Ders programı" backdrop={<HeroBackdrop slug="reformer-pilates" priority />} description="Grup derslerinde kontenjan sınırlı. Rezervasyon üye portalından yapılır.">
         <div className="mt-8 flex flex-wrap gap-3">
           <Link href="/uye/giris?next=/uye/dersler" className={buttonClass("primary", "lg")}>
             <UserIcon size={18} /> Rezervasyon için üye girişi

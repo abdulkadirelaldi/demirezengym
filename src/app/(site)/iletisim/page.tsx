@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { Suspense } from "react";
 import { getSiteSettings } from "@/server/queries/public";
 import { Container, PageHero, Section } from "@/components/site/section";
@@ -10,11 +11,11 @@ import { ClockIcon, InstagramIcon, MailIcon, MapPinIcon, PhoneIcon, WhatsappIcon
 import { Skeleton } from "@/components/ui/skeleton";
 import { ADDRESS, SITE } from "@/content/site";
 
-export const metadata: Metadata = {
-  title: "İletişim",
-  description: `Demirezen Gym iletişim ve adres: ${ADDRESS.full}.`,
-  alternates: { canonical: "/iletisim" },
-};
+export const metadata: Metadata = pageMetadata({
+  title: "İletişim ve Adres – Atakum Körfez",
+  description: "Demirezen Gym adres, yol tarifi ve iletişim: Körfez, Çilingiroğlu Cd. No:12/A, 55270 Atakum / Samsun. Soruların için yaz, seni arayalım.",
+  path: "/iletisim",
+});
 
 async function Info() {
   const s = await getSiteSettings();
@@ -93,7 +94,7 @@ async function Info() {
 export default function ContactPage() {
   return (
     <>
-      <PageHero eyebrow="Bize ulaş" title="Gel, tanışalım" backdrop={<HeroBackdrop slug="fitness" />} description="Körfez, Çilingiroğlu Caddesi'ndeyiz. Soruların için yaz, seni arayalım." />
+      <PageHero eyebrow="Bize ulaş" title="Gel, tanışalım" backdrop={<HeroBackdrop slug="fitness" priority />} description="Körfez, Çilingiroğlu Caddesi'ndeyiz. Soruların için yaz, seni arayalım." />
       <Section tone="light" dots>
         <Container className="grid gap-10 lg:grid-cols-[1fr_1.3fr]">
           <Suspense fallback={<Skeleton className="h-96" />}>

@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
+import { Breadcrumbs } from "@/components/site/breadcrumbs";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -19,12 +21,13 @@ export async function generateMetadata({ params }: PageProps<"/egitmenler/[slug]
   const { slug } = await params;
   const t = await getTrainerBySlug(slug);
   if (!t) return { title: "Eğitmen bulunamadı", robots: { index: false } };
-  return {
-    title: `${t.name} — ${t.title}`,
-    description: `${t.name}, Demirezen Gym ${t.title}. Atakum / Samsun.`,
-    alternates: { canonical: `/egitmenler/${t.slug}` },
-    ...(t.photo ? { openGraph: { images: [t.photo.url] } } : {}),
-  };
+  return pageMetadata({
+    title: `${t.name} – ${t.title}`,
+    description: `${t.name}, Demirezen Gym ${t.title.toLocaleLowerCase("tr-TR")}. Kişisel antrenman (PT), program ve takip için ücretsiz deneme gününde tanış. Atakum / Samsun.`,
+    path: `/egitmenler/${t.slug}`,
+    type: "profile",
+    image: t.photo ? { url: t.photo.url, width: t.photo.width, height: t.photo.height, alt: t.name } : null,
+  });
 }
 
 async function Detail({ params }: { params: PageProps<"/egitmenler/[slug]">["params"] }) {
@@ -35,7 +38,22 @@ async function Detail({ params }: { params: PageProps<"/egitmenler/[slug]">["par
   const url = siteUrl();
   return (
     <section className="relative overflow-hidden bg-ink-950 text-white pt-32 pb-20 sm:pt-40">
-      <JsonLd data={{ "@context": "https://schema.org", "@type": "Person", name: t.name, jobTitle: t.title, worksFor: { "@id": `${url}/#isletme`, name: SITE.name }, ...(ig ? { sameAs: [ig] } : {}) }} />
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "Person",
+          "@id": `${url}/egitmenler/${t.slug}#kisi`,
+          name: t.name,
+          jobTitle: t.title,
+          url: `${url}/egitmenler/${t.slug}`,
+          ...(t.photo ? { image: `${url}${t.photo.url}` } : {}),
+          ...(t.certificates.length ? { hasCredential: t.certificates.map((c) => ({ "@type": "EducationalOccupationalCredential", name: c })) } : {}),
+          knowsAbout: t.specialties.map((g) => GOAL_LABELS[g]),
+          worksFor: { "@id": `${url}/#isletme`, name: SITE.name },
+          ...(ig ? { sameAs: [ig] } : {}),
+        }}
+      />
+      <Breadcrumbs items={[{ name: "Eğitmenler", path: "/egitmenler" }, { name: t.name, path: `/egitmenler/${t.slug}` }]} />
       <Container>
         <Link href="/egitmenler" className="inline-flex items-center gap-2 text-sm font-medium text-ink-200 hover:text-white">
           <ArrowLeftIcon size={16} /> Tüm eğitmenler

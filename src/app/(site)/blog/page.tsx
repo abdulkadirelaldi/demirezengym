@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { Suspense } from "react";
 import { getPublishedPosts } from "@/server/queries/public";
@@ -11,11 +12,11 @@ import { ChevronLeftIcon, ChevronRightIcon } from "@/components/ui/icons";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cx } from "@/components/ui/cx";
 
-export const metadata: Metadata = {
-  title: "Blog",
-  description: "Antrenman, beslenme ve toparlanma üzerine Demirezen Gym yazıları.",
-  alternates: { canonical: "/blog" },
-};
+export const metadata: Metadata = pageMetadata({
+  title: "Antrenman ve Beslenme Blogu",
+  description: "Antrenmana başlama, reformer pilates, beslenme ve toparlanma üzerine Demirezen Gym eğitmenlerinden pratik, anlaşılır yazılar.",
+  path: "/blog",
+});
 
 const PAGE_SIZE = 9;
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
@@ -91,7 +92,7 @@ async function Posts({ searchParams }: { searchParams: PageProps<"/blog">["searc
 export default function BlogPage({ searchParams }: PageProps<"/blog">) {
   return (
     <>
-      <PageHero eyebrow="Antrenman" title="Notları" backdrop={<HeroBackdrop slug="fitness" />} description="Antrenman, beslenme ve toparlanma üzerine pratik bilgiler." />
+      <PageHero eyebrow="Antrenman" title="Notları" backdrop={<HeroBackdrop slug="fitness" priority />} description="Antrenman, beslenme ve toparlanma üzerine pratik bilgiler." />
       <Section tone="light" dots className="pb-28! sm:pb-40!">
         <Container>
           <Suspense fallback={<Skeleton className="h-[32rem]" />}>

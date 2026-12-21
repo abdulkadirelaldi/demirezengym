@@ -77,7 +77,7 @@ async function PostView({ params }: { params: PageProps<"/blog/[slug]">["params"
       {p.cover ? (
         <Container className="max-w-5xl!">
           <div className="-mt-6 sm:-mt-10 relative overflow-hidden">
-            <MediaImage media={p.cover} priority sizes="(min-width: 1024px) 1000px, 100vw" className="photo-bw aspect-[16/9] w-full object-cover" />
+            <MediaImage media={p.cover} priority sizes="(min-width: 1024px) 1000px, (min-width: 640px) 100vw, 50vw" className="photo-bw aspect-[16/9] w-full object-cover" />
           </div>
         </Container>
       ) : null}

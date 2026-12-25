@@ -35,7 +35,7 @@ export function SiteHeader() {
         </div>
       </div>
       <div className="relative mx-auto flex h-18 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:h-20 lg:px-8">
-        <BrandLink />
+        <BrandLink className="shrink-0" />
         <nav aria-label="Ana menü" className="hidden lg:block">
           <Suspense fallback={<DesktopNavLinks pathname={null} />}>
             <ActiveDesktopNavLinks />

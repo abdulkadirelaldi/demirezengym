@@ -53,6 +53,7 @@ import { SALON_MODULE_ACTIVE } from "@/lib/features";
 const salonLink = (l: { href: string }) => SALON_MODULE_ACTIVE || l.href !== "/ders-programi";
 
 export const NAV_LINKS = [
+  { href: "/hakkimizda", label: "Hakkımızda" },
   { href: "/hizmetler", label: "Hizmetler" },
   { href: "/paketler", label: "Paketler" },
   { href: "/ders-programi", label: "Ders Programı" },

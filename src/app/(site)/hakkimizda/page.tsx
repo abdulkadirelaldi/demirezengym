@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 import { Suspense } from "react";
-import { getSiteSettings } from "@/server/queries/public";
+import { getFounder, getSiteSettings } from "@/server/queries/public";
+import { FounderSection } from "@/components/site/founder";
 import { Markdown } from "@/components/markdown";
 import { Container, PageHero, Section, SectionHeading } from "@/components/site/section";
 import { HeroBackdrop } from "@/components/site/hero-backdrop";
@@ -22,6 +23,11 @@ const PILLARS = [
   { n: "03", t: "Takip", d: "Ölçümler, fotoğraflar ve notlarla ilerlemeni görünür kılıyoruz." },
   { n: "04", t: "Topluluk", d: "Aynı hedefe yürüyen insanlarla antrenman daha keyifli." },
 ];
+
+async function Founder() {
+  const [s, founder] = await Promise.all([getSiteSettings(), getFounder()]);
+  return founder ? <FounderSection founder={founder} body={s.founderBody} quote={s.founderQuote} /> : null;
+}
 
 async function About() {
   const s = await getSiteSettings();
@@ -67,6 +73,9 @@ export default function AboutPage() {
   return (
     <>
       <PageHero eyebrow="Atakum'da" title="Modern antrenman merkezi" backdrop={<HeroBackdrop slug="fitness" priority />} description="Körfez, Çilingiroğlu Caddesi'nde; antrenman, beslenme ve takip tek çatı altında." />
+      <Suspense fallback={<Skeleton className="h-[48rem]" />}>
+        <Founder />
+      </Suspense>
       <Suspense fallback={<Skeleton className="h-[40rem]" />}>
         <About />
       </Suspense>

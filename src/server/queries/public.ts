@@ -38,7 +38,7 @@ function openingHoursOf(v: unknown): OpeningHour[] {
 
 const DEFAULT_SETTINGS: PublicSettings = {
   heroTitle: "DEMİREZEN", heroSubtitle: "Atakum'un gerçek gelişim salonu", heroImage: null, heroVideo: null,
-  heroStats: [], aboutTitle: null, aboutBody: null, aboutVideo: null, phone: null, whatsapp: null, email: null,
+  heroStats: [], aboutTitle: null, aboutBody: null, aboutVideo: null, founderBody: null, founderQuote: null, phone: null, whatsapp: null, email: null,
   address: "Körfez, Çilingiroğlu Cd. No:12/A, 55270 Atakum/Samsun", mapEmbedUrl: null, openingHours: [],
   instagramUrl: "https://www.instagram.com/demirezengym/", youtubeUrl: null, tiktokUrl: null,
   referralEnabled: true, referralRewardText: "Arkadaşın üye olursa sana 1 ay ücretsiz",
@@ -65,6 +65,8 @@ export async function getSiteSettings(): Promise<PublicSettings> {
     aboutTitle: s.aboutTitle,
     aboutBody: s.aboutBody,
     aboutVideo: pick(s.aboutVideoId, "VIDEO"),
+    founderBody: s.founderBody,
+    founderQuote: s.founderQuote,
     phone: s.phone,
     whatsapp: s.whatsapp,
     email: s.email,
@@ -144,6 +146,19 @@ export async function getTrainerBySlug(slug: string): Promise<TrainerDetail | nu
     id: r.id, slug: r.slug, name: r.name, title: r.title, photo: (r.photoId && media.get(r.photoId)) || null,
     specialties: goalTags(r.specialties), instagramUrl: r.instagramUrl, bio: r.bio, certificates: r.certificates,
   };
+}
+
+/** Kurucu: unvanında "Kurucu" geçen ilk yayındaki eğitmen (Hakkımızda → Hakkımda bölümü, yapısal verideki founder ile aynı kural). */
+export async function getFounder(): Promise<TrainerDetail | null> {
+  "use cache";
+  cacheTag(TAGS.trainers, TAGS.media);
+  cacheLife("days");
+  const r = await db.trainer.findFirst({
+    where: { isPublished: true, title: { contains: "kurucu", mode: "insensitive" } },
+    orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+    select: { slug: true },
+  });
+  return r ? getTrainerBySlug(r.slug) : null;
 }
 
 // ───────────── Paketler ─────────────

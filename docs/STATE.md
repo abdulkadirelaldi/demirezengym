@@ -62,3 +62,8 @@ Not: /blog ve /program-testi LCP (lab) 3.1–3.3s; LCP öğesi yer tutucu siluet
 - Sahiplik doğrulama: sunucu .env'ine GOOGLE_SITE_VERIFICATION / YANDEX_VERIFICATION / BING_VERIFICATION yazıp imajı yeniden derle.
 - Hız (mobil, yavaş 4G + 4x CPU): LCP / 1,6 sn · /hizmetler 4,4 → 1,8 sn · CLS ≈ 0.
 - Not: opengraph-image public/ dosyası okuduğu için standalone çıktısında da `public/` oluşur; kopyalama betikleri `public/.` ile birleştirir (Dockerfile COPY zaten birleştirir).
+
+## Hakkımızda → "Hakkımda" kurucu bölümü (2026-12-25) — dal `atletik`
+- Müşteri isteği: kurucunun kendi profili + salonu anlatan kısım. `components/site/founder.tsx`, /hakkimizda'da açılışın hemen altında, ardından mevcut "Biz kimiz?".
+- Fotoğraf, unvan, sertifikalar, Instagram: unvanında "Kurucu" geçen eğitmen (`getFounder`). Metin + isteğe bağlı söz: panel Ayarlar → "Kurucu – Hakkımda" (`founderBody`, `founderQuote`; migration `20261225205657_founder_about`). Söz boşsa gösterilmez.
+- Taslak metin `deploy/atletik-icerik.sql` sonunda (yalnız boşsa yazar) — yayında bu dosya zaten çalıştırılıyor; gonder.sh `migrate deploy` ile kolonları ekler. Metin bilinen gerçeklerden; Gökhun Bey kendi yazısını panelden koyabilir.

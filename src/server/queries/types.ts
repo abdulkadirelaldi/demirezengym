@@ -35,6 +35,8 @@ export type PublicSettings = {
   aboutTitle: string | null;
   aboutBody: string | null; // markdown
   aboutVideo: MediaRef | null;
+  founderBody: string | null; // markdown, kurucunun kendi ağzından
+  founderQuote: string | null;
   phone: string | null;
   whatsapp: string | null; // E.164
   email: string | null;

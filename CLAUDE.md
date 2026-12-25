@@ -21,7 +21,7 @@ Proje sahibi (Kıyı Medya) her altyapı kararını onaylar — yeni ücretli se
 - Siyah↔açık geçişte `Brush` (`components/site/brush.tsx`); açık zeminde `dots`; fotoğraflar `photo-bw` (**dönüşüm ve galeri fotoğrafları renkli kalır**). İç sayfa başlığı `PageHero` + `HeroBackdrop` (hizmet kapağı).
 - Açılış: el yazısı satırlar `HERO_DEFAULTS.script`; büyük başlık, slogan ve görsel panelden ("her gün daha" satırı yalnızca varsayılan "Güçlü antrenman" başlığıyla görünür).
 - Üye/topluluk sayısı gerçek rakam gelene kadar yazılmaz.
-- **Kurucu Gökhun Demirezen yalnızca /egitmenler'de** (kadronun bir üyesi). Ana sayfa, açılış, hakkımızda, galeri, program testi sonucu kişi göstermez. Galeri menüden çıkarıldı (salon fotoğrafları gelince geri).
+- **Kurucu Gökhun Demirezen /egitmenler'de ve /hakkimizda "Hakkımda" bölümünde** (2026-12-25 müşteri isteği: kurucunun kendi profili + salonu anlatan kısım; `components/site/founder.tsx`, metin/söz panel Ayarlar → Kurucu, fotoğraf/sertifika unvanında "Kurucu" geçen eğitmenden). Ana sayfa, açılış, galeri, program testi sonucu kişi göstermez. Galeri menüden çıkarıldı (salon fotoğrafları gelince geri).
 - Yalnızca ince giriş animasyonları, `prefers-reduced-motion`.
 - Logo dosyası yok → `src/components/site/logo.tsx` yazı-logo (Anton, italik).
 - Görseller: stok insan fotoğrafı YOK. Hizmet/hero görselleri proje sahibinin ilettiği ekipman görselleri (`design-assets/hizmetler/`).

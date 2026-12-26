@@ -23,6 +23,7 @@ export default defineConfig({
   globalTeardown: "./tests/e2e/global-teardown.ts",
   use: {
     baseURL,
+    channel: process.env.E2E_CHANNEL, // ör. "chrome": yüklü Chrome ile çalıştır
     locale: "tr-TR",
     timezoneId: "Europe/Istanbul",
     trace: "retain-on-failure",

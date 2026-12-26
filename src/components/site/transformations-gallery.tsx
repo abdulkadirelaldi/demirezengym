@@ -25,7 +25,7 @@ export function TransformationsGallery({ items }: { items: TransformationItem[] 
                 type="button"
                 aria-pressed={active}
                 onClick={() => setTag(t)}
-                className={cx("inline-flex h-10 items-center rounded-full px-4 text-sm font-semibold transition-colors", active ? "bg-red-600 text-white" : "border border-ink-700 text-ink-200 hover:border-red-500 hover:text-white")}
+                className={cx("inline-flex h-11 items-center px-4 text-sm font-semibold transition-colors", active ? "bg-red-600 text-white" : "border-2 border-ink-950 bg-white hover:border-red-600 hover:text-red-700")}
               >
                 {t ? GOAL_LABELS[t] : "Tümü"}
               </button>
@@ -43,7 +43,7 @@ export function TransformationsGallery({ items }: { items: TransformationItem[] 
               <BeforeAfter item={t} />
               <div className="mt-5">
                 <h2 className="font-display text-2xl">{t.headline}</h2>
-                <p className="mt-1 text-sm text-ink-400">
+                <p className="mt-1 text-sm text-ink-700">
                   {t.displayName}
                   {t.durationWeeks ? ` · ${t.durationWeeks} hafta` : ""}
                 </p>
@@ -56,7 +56,7 @@ export function TransformationsGallery({ items }: { items: TransformationItem[] 
                     ))}
                   </ul>
                 ) : null}
-                {t.story ? <p className="mt-4 leading-relaxed text-ink-200">{t.story}</p> : null}
+                {t.story ? <p className="mt-4 leading-relaxed text-ink-700">{t.story}</p> : null}
               </div>
             </article>
           </li>

@@ -69,7 +69,7 @@ export function SuccessPanel({ title, message, children }: { title: string; mess
   }, []);
   return (
     <div ref={ref} tabIndex={-1} role="status" className="rounded-card border border-red-500/30 bg-red-600/[0.06] p-8 text-center outline-none animate-[dg-pop_0.3s_ease-out] sm:p-10">
-      <span className="mx-auto inline-flex size-14 items-center justify-center rounded-full bg-red-600 text-white shadow-glow">
+      <span className="mx-auto inline-flex size-14 items-center justify-center bg-red-600 text-white">
         <CheckIcon size={26} strokeWidth={2.6} />
       </span>
       <h3 className="mt-6 font-display text-2xl sm:text-3xl">{title}</h3>

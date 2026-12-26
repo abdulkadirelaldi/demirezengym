@@ -17,7 +17,7 @@ const TIPS = [
 export default function FormErrorPage() {
   return (
     <section className="bg-hero pt-36 pb-28 sm:pt-48">
-      <Container className="max-w-2xl">
+      <Container className="max-w-2xl!">
         <h1 className="font-display text-5xl sm:text-5xl">Form gönderilemedi</h1>
         <p className="mt-5 text-lg text-ink-200">Bazı bilgiler eksik ya da hatalı görünüyor. Lütfen şunları kontrol edip tekrar dene:</p>
         <ul className="mt-6 space-y-2 text-ink-200">

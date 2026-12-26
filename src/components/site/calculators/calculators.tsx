@@ -45,7 +45,7 @@ function Segmented<T extends string>({ legend, name, value, onChange, options }:
 
 function ResultShell({ children, empty }: { children: ReactNode; empty: boolean }) {
   return (
-    <div aria-live="polite" className="rounded-card border border-ink-700 bg-ink-900 p-6 sm:p-8">
+    <div aria-live="polite" className="surface-dark bg-ink-950 p-6 text-white sm:p-8">
       {empty ? <p className="text-ink-400">Sonucu görmek için değerleri gir. Alanlar geçerli aralıkta olmalı.</p> : children}
     </div>
   );
@@ -65,12 +65,12 @@ function BmiScale({ r }: { r: BmiResult }) {
   return (
     <div className="mt-8" aria-hidden="true">
       <div className="relative">
-        <div className="flex h-3 overflow-hidden rounded-full">
+        <div className="flex h-3 overflow-hidden">
           {segs.map((s) => (
             <div key={s.label} className={s.cls} style={{ width: `${pct(s.to) - pct(s.from)}%` }} />
           ))}
         </div>
-        <div className="absolute -top-2 h-7 w-1 -translate-x-1/2 rounded-full bg-red-500 shadow-[0_0_0_3px_var(--color-ink-900)] transition-[left] duration-500" style={{ left: `${pct(r.bmi)}%` }} />
+        <div className="absolute -top-2 h-7 w-1 -translate-x-1/2 bg-red-500 shadow-[0_0_0_3px_var(--color-ink-900)] transition-[left] duration-500" style={{ left: `${pct(r.bmi)}%` }} />
       </div>
       <div className="mt-2 flex text-xs text-ink-400">
         {segs.map((s) => (
@@ -144,7 +144,7 @@ function MacroDonut({ r }: { r: CalorieResult }) {
         {parts.map((p) => (
           <div key={p.key} className="flex items-center justify-between gap-4 rounded-xl border border-ink-700 px-4 py-3">
             <dt className="flex items-center gap-2.5 font-semibold">
-              <span aria-hidden="true" className="size-3 rounded-full" style={{ background: p.color }} />
+              <span aria-hidden="true" className="size-3" style={{ background: p.color }} />
               {p.key}
             </dt>
             <dd className="text-right">
@@ -192,8 +192,8 @@ function CalorieTab() {
                 <span className="text-xl font-bold">kcal</span>
               </p>
               <ul className="mt-4 flex flex-wrap gap-2 text-sm">
-                <li className="rounded-full border border-ink-700 px-3 py-1">Bazal: {nf0.format(r.bmr)} kcal</li>
-                <li className="rounded-full border border-ink-700 px-3 py-1">Günlük harcama: {nf0.format(r.tdee)} kcal</li>
+                <li className="border border-ink-700 px-3 py-1">Bazal: {nf0.format(r.bmr)} kcal</li>
+                <li className="border border-ink-700 px-3 py-1">Günlük harcama: {nf0.format(r.tdee)} kcal</li>
               </ul>
               <MacroDonut r={r} />
             </>
@@ -223,7 +223,7 @@ function OneRmTable({ r }: { r: OneRmResult }) {
             <th scope="row" className="py-2 font-bold">%{row.percent}</th>
             <td className="py-2">
               <span className="flex items-center gap-3">
-                <span aria-hidden="true" className="h-2 rounded-full bg-red-600" style={{ width: `${row.percent * 0.9}px` }} />
+                <span aria-hidden="true" className="h-2 bg-red-600" style={{ width: `${row.percent * 0.9}px` }} />
                 {nf1.format(row.weightKg)} kg
               </span>
             </td>
@@ -275,7 +275,7 @@ function CalcLayout({ form, result, report }: { form: ReactNode; result: ReactNo
   return (
     <div className="mt-8 grid gap-8 lg:grid-cols-2">
       <div className="space-y-8">
-        <div className="rounded-card border border-ink-700 bg-ink-950 p-6 sm:p-8">{form}</div>
+        <div className="surface-dark bg-ink-950 p-6 text-white sm:p-8">{form}</div>
         <ReportForm report={report} />
       </div>
       <div className="lg:sticky lg:top-28 lg:self-start">{result}</div>
@@ -291,13 +291,13 @@ function ReportForm({ report }: { report: { calculator: CalculatorKind; inputs: 
   if (state?.ok) return <SuccessPanel title="Gönderildi" message={state.message ?? "Sonuçların e-postana gönderildi."} />;
   if (!open) {
     return (
-      <Button variant="outline" size="lg" className="w-full text-white" disabled={!report} onClick={() => setOpen(true)}>
+      <Button variant="outline" size="lg" className="w-full" disabled={!report} onClick={() => setOpen(true)}>
         <MailIcon size={18} /> Sonucu e-postama gönder
       </Button>
     );
   }
   return (
-    <form action={action} onSubmit={onSubmit} className="relative space-y-5 rounded-card border border-ink-700 bg-ink-950 p-6 sm:p-8">
+    <form action={action} onSubmit={onSubmit} className="relative space-y-5 surface-dark bg-ink-950 p-6 text-white sm:p-8">
       <h3 className="font-display text-2xl">Sonucu e-postana gönderelim</h3>
       <Honeypot />
       <input type="hidden" name="calculator" value={report?.calculator ?? ""} />

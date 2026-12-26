@@ -523,6 +523,8 @@ export const settingsSchema = z.object({
   aboutTitle: nullableText("Hakkımızda başlığı", 120),
   aboutBody: nullableText("Hakkımızda metni", 20_000),
   aboutVideoId: nullableId,
+  founderBody: nullableText("Kurucu metni", 20_000),
+  founderQuote: nullableText("Kurucunun sözü", 200),
   phone: z.preprocess(
     blankToNull,
     z.string().trim().max(25).regex(/^[\d\s()+\-]+$/, { error: "Geçerli bir telefon numarası girin." }).nullable(),

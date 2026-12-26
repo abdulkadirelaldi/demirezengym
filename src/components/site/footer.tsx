@@ -3,10 +3,11 @@ import { SALON_MODULE_ACTIVE } from "@/lib/features";
 import { getSiteSettings } from "@/server/queries/public";
 import { ADDRESS, ALL_LINKS, LEGAL_LINKS, SITE } from "@/content/site";
 import { ClockIcon, InstagramIcon, MailIcon, MapPinIcon, PhoneIcon, TiktokIcon, WhatsappIcon, YoutubeIcon } from "@/components/ui/icons";
+import { buttonClass } from "@/components/ui/button";
 import { safeExternalUrl, telHref, whatsappHref } from "./format";
 import { Logo } from "./logo";
 
-const social = "inline-flex size-11 items-center justify-center rounded-full border border-ink-700 text-ink-200 transition-colors hover:border-red-500 hover:text-white";
+const social = "inline-flex size-11 items-center justify-center border border-ink-700 text-ink-200 transition-colors hover:border-red-600 hover:bg-red-600 hover:text-white";
 
 export async function SiteFooter() {
   const s = await getSiteSettings();
@@ -38,7 +39,7 @@ export async function SiteFooter() {
           </div>
 
           <nav aria-label="Site haritası">
-            <h2 className="text-xs font-semibold tracking-[0.2em] text-red-500 uppercase">Keşfet</h2>
+            <h2 className="font-display text-xl text-white">Keşfet</h2>
             <ul className="mt-5 grid grid-cols-2 gap-x-4 gap-y-2.5 text-sm lg:grid-cols-1">
               {ALL_LINKS.map((l) => (
                 <li key={l.href}>
@@ -51,7 +52,7 @@ export async function SiteFooter() {
           </nav>
 
           <div>
-            <h2 className="text-xs font-semibold tracking-[0.2em] text-red-500 uppercase">Saatler</h2>
+            <h2 className="font-display text-xl text-white">Saatler</h2>
             {s.openingHours.length ? (
               <ul className="mt-5 space-y-2.5 text-sm text-ink-200">
                 {s.openingHours.map((h) => (
@@ -69,7 +70,7 @@ export async function SiteFooter() {
             )}
             {SALON_MODULE_ACTIVE ? (
               <>
-                <h2 className="mt-8 text-xs font-semibold tracking-[0.2em] text-red-500 uppercase">Üyeler</h2>
+                <h2 className="mt-8 font-display text-xl text-white">Üyeler</h2>
                 <ul className="mt-4 space-y-2.5 text-sm">
                   <li>
                     <Link href="/uye/giris" className="text-ink-200 hover:text-white">
@@ -82,7 +83,7 @@ export async function SiteFooter() {
           </div>
 
           <div>
-            <h2 className="text-xs font-semibold tracking-[0.2em] text-red-500 uppercase">İletişim</h2>
+            <h2 className="font-display text-xl text-white">İletişim</h2>
             <address className="mt-5 space-y-3 text-sm text-ink-200 not-italic">
               <a href={ADDRESS.mapsSearchUrl} target="_blank" rel="noopener noreferrer" className="flex items-start gap-2.5 hover:text-white">
                 <MapPinIcon size={17} className="mt-0.5 shrink-0 text-red-500" />
@@ -101,7 +102,7 @@ export async function SiteFooter() {
                 </a>
               ) : null}
             </address>
-            <Link href="/ucretsiz-deneme" className="mt-7 inline-flex h-12 items-center rounded-full bg-red-600 px-6 text-sm font-semibold text-white transition-colors hover:bg-red-500">
+            <Link href="/ucretsiz-deneme" className={buttonClass("primary", "md", "mt-7")}>
               Ücretsiz deneme günü al
             </Link>
           </div>

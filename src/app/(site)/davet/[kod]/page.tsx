@@ -22,7 +22,7 @@ async function Invite({ params }: { params: PageProps<"/davet/[kod]">["params"] 
     <Container className="relative grid gap-12 lg:grid-cols-[1.1fr_1fr] lg:items-center">
       <div>
         <Eyebrow>{ref ? "Arkadaşını getir" : "Ücretsiz deneme"}</Eyebrow>
-        <h1 className="mt-5 font-display text-3xl sm:text-4xl lg:text-5xl text-balance">
+        <h1 className="mt-1 font-display text-4xl text-balance sm:text-6xl">
           {ref ? (
             <>
               <span className="text-red-600">{ref.firstName}</span> seni Demirezen&apos;e davet ediyor
@@ -56,7 +56,7 @@ export default function InvitePage({ params }: PageProps<"/davet/[kod]">) {
       <Suspense
         fallback={
           <Container className="grid gap-12 lg:grid-cols-[1.1fr_1fr] lg:items-center">
-            <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl">Demirezen&apos;e davetlisin</h1>
+            <h1 className="font-display text-4xl sm:text-6xl">Demirezen&apos;e davetlisin</h1>
             <div className="rounded-card border border-ink-700 bg-ink-900 p-6 sm:p-10">
               <LeadForm source="TRIAL" />
             </div>

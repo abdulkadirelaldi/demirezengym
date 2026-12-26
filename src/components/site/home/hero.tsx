@@ -2,38 +2,36 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import type { PublicSettings } from "@/server/queries/types";
 import { buttonClass } from "@/components/ui/button";
-import { ArrowRightIcon, TargetIcon } from "@/components/ui/icons";
-import { DEFAULT_HERO_STATS, HERO_DEFAULTS } from "@/content/site";
+import { cx } from "@/components/ui/cx";
+import { ArrowUpRightIcon } from "@/components/ui/icons";
+import { HERO_DEFAULTS } from "@/content/site";
+import { Brush } from "../brush";
 import { MediaImage } from "../media";
-import { Container, Eyebrow } from "../section";
+import { Container } from "../section";
 
 const d = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
 
 /**
- * Kurumsal açılış (2026-12-02): kişi değil salon ön planda. Arkada geniş görsel (panelden "Hero görseli"),
- * soldan koyu geçiş; solda başlık + açıklama + CTA, altta ince çizgiyle ayrılmış sade istatistikler.
- * settings=null → iskelet (Suspense fallback) ile aynı düzen (CLS yok).
+ * Atletik açılış (2026-12-20): siyah-beyaz fotoğraf, iki satır el yazısı + dev Anton başlık, altta fırça kenar.
+ * Başlık, slogan ve görsel panelden gelir. settings=null → iskelet (Suspense fallback) aynı düzen (CLS yok).
  */
 export function Hero({ settings }: { settings: PublicSettings | null }) {
   const title = settings?.heroTitle?.trim() || HERO_DEFAULTS.title;
   const tagline = settings?.heroSubtitle?.trim() || HERO_DEFAULTS.tagline;
-  const stats = (settings?.heroStats?.length ? settings.heroStats : DEFAULT_HERO_STATS).slice(0, 3);
   const image = settings?.heroImage ?? null;
   const video = !image ? (settings?.heroVideo ?? null) : null;
+  // "her gün daha" satırı yalnızca tasarımdaki başlıkla cümle kurar; panelden başka başlık yazılırsa tek satır kalır.
+  const [first, second] = HERO_DEFAULTS.script;
+  const long = title.length > 22;
 
   return (
-    <section aria-labelledby="hero-title" className="bg-hero relative isolate flex min-h-[88svh] flex-col justify-end overflow-hidden pt-28 pb-14 sm:pt-36 sm:pb-20">
+    <section aria-labelledby="hero-title" className="relative isolate overflow-hidden bg-ink-950 pt-32 pb-28 text-white sm:pt-48 sm:pb-40">
       {image ? (
-        <MediaImage
-          media={image}
-          priority
-          sizes="100vw"
-          className="absolute inset-0 -z-20 size-full object-cover object-center"
-        />
+        <MediaImage media={image} alt="" priority sizes="100vw" className="photo-bw absolute inset-0 -z-20 size-full object-cover" />
       ) : video ? (
         <video
           aria-hidden="true"
-          className="absolute inset-0 -z-20 size-full object-cover"
+          className="photo-bw absolute inset-0 -z-20 size-full object-cover"
           autoPlay
           muted
           loop
@@ -44,38 +42,34 @@ export function Hero({ settings }: { settings: PublicSettings | null }) {
           <source src={video.url} type={video.mimeType} />
         </video>
       ) : null}
-      {/* Okunabilirlik: soldan ve alttan koyu geçiş */}
-      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-ink-950 via-ink-950/85 to-ink-950/25" />
-      <div aria-hidden="true" className="absolute inset-x-0 bottom-0 -z-10 h-1/2 bg-gradient-to-t from-ink-950 to-transparent" />
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-ink-950 via-ink-950/70 to-ink-950/20" />
 
       <Container>
-        <Eyebrow className="dg-rise">{HERO_DEFAULTS.eyebrow}</Eyebrow>
-        <h1 id="hero-title" className="dg-rise mt-5 max-w-3xl font-display text-4xl text-balance text-white sm:text-5xl lg:text-6xl" style={d(60)}>
+        <p className="dg-rise mb-4 text-xs font-bold tracking-[0.25em] text-ink-200 uppercase">Atakum · Samsun spor salonu</p>
+        <p className="dg-rise font-script text-4xl sm:text-6xl">
+          {first}
+          {title === HERO_DEFAULTS.title ? <span className="block text-red-600">{second}</span> : null}
+        </p>
+        <h1
+          id="hero-title"
+          className={cx("dg-rise mt-3 font-display", long ? "max-w-3xl text-5xl text-balance sm:text-7xl" : "max-w-[10ch] text-6xl sm:text-8xl")}
+          style={d(60)}
+        >
           {title}
         </h1>
-        <p className="dg-rise mt-6 max-w-xl text-base leading-relaxed text-ink-200 sm:text-lg" style={d(140)}>
+        <p className="dg-rise mt-6 max-w-md leading-relaxed text-ink-200" style={d(140)}>
           {tagline}
         </p>
         <div className="dg-rise mt-8 flex flex-wrap gap-3" style={d(200)}>
           <Link href="/ucretsiz-deneme" className={buttonClass("primary", "lg")}>
-            Ücretsiz deneme
-            <ArrowRightIcon size={18} />
+            Hemen başla <ArrowUpRightIcon size={18} />
           </Link>
           <Link href="/program-testi" className={buttonClass("outline", "lg", "text-white")}>
-            <TargetIcon size={18} />
-            Sana uygun programı bul
+            Programını bul
           </Link>
         </div>
-
-        <dl className="dg-rise mt-14 grid max-w-2xl grid-cols-3 gap-6 border-t border-white/10 pt-8" style={d(280)}>
-          {stats.map((s) => (
-            <div key={s.label}>
-              <dt className="text-xs font-medium tracking-wide text-ink-400 uppercase sm:text-sm sm:normal-case sm:tracking-normal">{s.label}</dt>
-              <dd className="mt-1 font-display text-2xl text-white sm:text-3xl">{s.value}</dd>
-            </div>
-          ))}
-        </dl>
       </Container>
+      <Brush edge="bottom" />
     </section>
   );
 }

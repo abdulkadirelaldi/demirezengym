@@ -83,7 +83,7 @@ export function Modal({ open, onClose, title, description, children, variant = "
             <button
               type="button"
               onClick={() => onCloseRef.current()}
-              className="inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-ink-700 text-ink-200 transition-colors hover:border-red-500 hover:text-white"
+              className="dg-chip inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-ink-700 text-ink-200 transition-colors hover:border-red-500 hover:text-white"
               aria-label="Kapat"
             >
               <CloseIcon size={18} />

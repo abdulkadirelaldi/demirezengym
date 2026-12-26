@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { SALON_MODULE_ACTIVE } from "@/lib/features";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -9,23 +10,26 @@ import {
 import { SITE } from "@/content/site";
 import { Hero } from "@/components/site/home/hero";
 import {
-  BlogSection, CalculatorsCard, ContactSection, FaqSection, PlansSection, QuizBand, SchedulePreview, ServicesSection,
-  TestimonialsSection, TransformationsPreview, ValueStrip,
+  BlogSection, CalculatorsCard, ContactSection, FaqSection, FeaturesSection, PlansSection, QuizBand, SchedulePreview, ServicesSection,
+  StatsBand, TestimonialsSection, TransformationsPreview,
 } from "@/components/site/home/sections";
 import { nextDays } from "@/components/site/schedule-days";
 import { Skeleton } from "@/components/ui/skeleton";
 
-export const metadata: Metadata = {
-  title: { absolute: SITE.title },
+export const metadata: Metadata = pageMetadata({
+  title: SITE.title,
   description: SITE.description,
-  alternates: { canonical: "/" },
-};
+  path: "/",
+});
 
 async function HeroData() {
   return <Hero settings={await getSiteSettings()} />;
 }
 async function Services() {
   return <ServicesSection services={await getPublishedServices()} />;
+}
+async function Stats() {
+  return <StatsBand stats={(await getSiteSettings()).heroStats} />;
 }
 async function Transformations() {
   return <TransformationsPreview items={await getPublishedTransformations()} />;
@@ -68,16 +72,19 @@ export default function HomePage() {
       <Suspense fallback={<div aria-hidden="true" className="bg-hero min-h-[100svh]" />}>
         <HeroData />
       </Suspense>
-      <ValueStrip />
       <Suspense fallback={block("h-[40rem]", true)}>
         <Services />
+      </Suspense>
+      <FeaturesSection />
+      <Suspense fallback={<div className="h-96 bg-ink-950" />}>
+        <Stats />
+      </Suspense>
+      <Suspense fallback={block("h-[36rem]", true)}>
+        <Plans />
       </Suspense>
       <QuizBand />
       <Suspense fallback={null}>
         <Transformations />
-      </Suspense>
-      <Suspense fallback={block("h-[36rem]", true)}>
-        <Plans />
       </Suspense>
       {SALON_MODULE_ACTIVE ? (
         <Suspense fallback={block("h-[32rem]", true)}>

@@ -55,6 +55,16 @@ export default async function SettingsPage() {
           </div>
         </Card>
 
+        <Card title="Kurucu – Hakkımda">
+          <div className="space-y-4">
+            <p className="text-sm text-ink-500">
+              Hakkımızda sayfasındaki kurucu bölümü. Fotoğraf, unvan, sertifikalar ve Instagram, Eğitmenler&apos;de unvanında &quot;Kurucu&quot; geçen kişiden gelir.
+            </p>
+            <MarkdownEditor name="founderBody" label="Kurucunun kendi ağzından metin" rows={8} defaultValue={s?.founderBody ?? ""} maxLength={20_000} />
+            <TextField name="founderQuote" label="Kısa söz (isteğe bağlı, boşsa gösterilmez)" maxLength={200} defaultValue={s?.founderQuote ?? ""} />
+          </div>
+        </Card>
+
         <Card title="İletişim">
           <div className="grid gap-4 md:grid-cols-2">
             <TextField name="phone" label="Telefon (görünen)" maxLength={25} defaultValue={s?.phone ?? ""} placeholder="0362 … veya 0532 …" />

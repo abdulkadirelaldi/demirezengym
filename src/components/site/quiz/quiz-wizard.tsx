@@ -83,8 +83,8 @@ export function QuizWizard() {
           </span>
           <span aria-hidden="true">%{progress}</span>
         </div>
-        <div role="progressbar" aria-label="Test ilerlemesi" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} className="h-2 overflow-hidden rounded-full bg-ink-800">
-          <div className="bg-red-gradient h-full rounded-full transition-[width] duration-500 ease-out" style={{ width: `${progress}%` }} />
+        <div role="progressbar" aria-label="Test ilerlemesi" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} className="h-2 overflow-hidden bg-ink-800">
+          <div className="bg-red-gradient h-full transition-[width] duration-500 ease-out" style={{ width: `${progress}%` }} />
         </div>
       </div>
 
@@ -126,7 +126,7 @@ export function QuizWizard() {
                     onChange={() => choose(o.value, false)}
                     className="sr-only"
                   />
-                  <span className={cx("inline-flex size-6 shrink-0 items-center justify-center rounded-full border-2 transition-colors", selected ? "border-red-500 bg-red-600 text-white" : "border-ink-500")}>
+                  <span className={cx("inline-flex size-6 shrink-0 items-center justify-center border-2 transition-colors", selected ? "border-red-500 bg-red-600 text-white" : "border-ink-500")}>
                     {selected ? <CheckIcon size={14} strokeWidth={3} /> : null}
                   </span>
                   <span className="min-w-0">

@@ -371,6 +371,10 @@ model SiteSettings {
   aboutTitle         String?
   aboutBody          String? // markdown
   aboutVideoId       String?
+  /// Hakkımızda → "Hakkımda": kurucunun kendi ağzından metni (markdown). Fotoğraf, unvan, sertifikalar unvanında "Kurucu" geçen eğitmenden gelir.
+  founderBody        String?
+  /// Kurucunun kısa sözü (isteğe bağlı; boşsa gösterilmez — söz uydurulmaz)
+  founderQuote       String?
   phone              String?
   whatsapp           String? // E.164
   email              String?

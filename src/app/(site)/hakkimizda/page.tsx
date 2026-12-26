@@ -1,18 +1,21 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { Suspense } from "react";
-import { getSiteSettings } from "@/server/queries/public";
+import { getFounder, getSiteSettings } from "@/server/queries/public";
+import { FounderSection } from "@/components/site/founder";
 import { Markdown } from "@/components/markdown";
 import { Container, PageHero, Section, SectionHeading } from "@/components/site/section";
+import { HeroBackdrop } from "@/components/site/hero-backdrop";
 import { CtaBand } from "@/components/site/cta-band";
 import { MediaVideo } from "@/components/site/media";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ADDRESS } from "@/content/site";
 
-export const metadata: Metadata = {
-  title: "Hakkımızda",
-  description: "Demirezen Gym: Atakum / Samsun Körfez'de modern ekipmanlı, uzman PT destekli spor salonu.",
-  alternates: { canonical: "/hakkimizda" },
-};
+export const metadata: Metadata = pageMetadata({
+  title: "Hakkımızda – Atakum Körfez Spor Salonu",
+  description: "Demirezen Gym: Atakum Körfez, Çilingiroğlu Caddesi'nde modern ekipmanlı, kişisel antrenör destekli spor salonu. Antrenman, beslenme ve takip.",
+  path: "/hakkimizda",
+});
 
 const PILLARS = [
   { n: "01", t: "Plan", d: "Hedefine ve seviyene göre kurulan program; rastgele antrenman yok." },
@@ -21,13 +24,18 @@ const PILLARS = [
   { n: "04", t: "Topluluk", d: "Aynı hedefe yürüyen insanlarla antrenman daha keyifli." },
 ];
 
+async function Founder() {
+  const [s, founder] = await Promise.all([getSiteSettings(), getFounder()]);
+  return founder ? <FounderSection founder={founder} body={s.founderBody} quote={s.founderQuote} /> : null;
+}
+
 async function About() {
   const s = await getSiteSettings();
   return (
-    <Section tone="light">
+    <Section tone="light" dots className="pb-28! sm:pb-40!">
       <Container className="grid gap-12 lg:grid-cols-2 lg:items-start">
         <div>
-          <SectionHeading title={s.aboutTitle || <>Gelişimin için <span className="text-red-600">kurulmuş salon</span></>} className="mb-6!" />
+          <SectionHeading eyebrow="Biz kimiz?" title={s.aboutTitle || "Gelişimin için kurulmuş salon"} className="mb-6!" />
           {s.aboutBody ? (
             <Markdown>{s.aboutBody}</Markdown>
           ) : (
@@ -64,7 +72,10 @@ async function About() {
 export default function AboutPage() {
   return (
     <>
-      <PageHero eyebrow="Hakkımızda" title={<>Atakum&apos;da modern bir <span className="text-red-600">antrenman merkezi</span></>} description="Körfez, Çilingiroğlu Caddesi'nde; antrenman, beslenme ve takip tek çatı altında." />
+      <PageHero eyebrow="Atakum'da" title="Modern antrenman merkezi" backdrop={<HeroBackdrop slug="fitness" priority />} description="Körfez, Çilingiroğlu Caddesi'nde; antrenman, beslenme ve takip tek çatı altında." />
+      <Suspense fallback={<Skeleton className="h-[48rem]" />}>
+        <Founder />
+      </Suspense>
       <Suspense fallback={<Skeleton className="h-[40rem]" />}>
         <About />
       </Suspense>

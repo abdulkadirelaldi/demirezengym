@@ -7,9 +7,9 @@ export const SITE = {
   name: "Demirezen Gym",
   shortName: "Demirezen",
   domain: "demirezengym.com",
-  title: "Demirezen Gym | Atakum Samsun Spor Salonu",
+  title: "Demirezen Gym | Atakum Spor Salonu, Fitness ve Pilates",
   description:
-    "Atakum / Samsun'da fitness, vücut geliştirme, reformer pilates, crossfit, müsabaka hazırlığı, fizyoterapi ve sporcu beslenmesi. Kişisel antrenör (PT) desteği ve ücretsiz deneme günü.",
+    "Samsun Atakum Körfez'de spor salonu: fitness, vücut geliştirme, reformer pilates, crossfit ve kişisel antrenör (PT). Ücretsiz deneme günü al.",
   locale: "tr_TR",
   city: "Samsun",
   district: "Atakum",
@@ -53,6 +53,7 @@ import { SALON_MODULE_ACTIVE } from "@/lib/features";
 const salonLink = (l: { href: string }) => SALON_MODULE_ACTIVE || l.href !== "/ders-programi";
 
 export const NAV_LINKS = [
+  { href: "/hakkimizda", label: "Hakkımızda" },
   { href: "/hizmetler", label: "Hizmetler" },
   { href: "/paketler", label: "Paketler" },
   { href: "/ders-programi", label: "Ders Programı" },
@@ -98,12 +99,13 @@ export const SERVICE_NAMES = [
 export const DEFAULT_HERO_STATS: HeroStat[] = [
   { value: "7", label: "Branş" },
   { value: "1:1", label: "Kişisel antrenman" },
-  { value: "1.4K+", label: "Topluluk" },
 ];
 
 export const HERO_DEFAULTS = {
   eyebrow: "Atakum · Samsun",
-  title: "Atakum'da modern antrenman merkezi",
+  /** Açılıştaki el yazısı satırlar; büyük başlık panelden ("Dev başlık") gelir */
+  script: ["Demirezen'de", "her gün daha"],
+  title: "Güçlü antrenman",
   tagline:
     "Fitness, reformer pilates, kişisel antrenman ve sporcu beslenmesi tek çatı altında. Hedefine göre planlanmış, düzenli takip edilen bir program.",
 };

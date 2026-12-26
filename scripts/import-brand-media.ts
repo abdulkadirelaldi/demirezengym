@@ -131,13 +131,12 @@ async function main() {
     where: { id: "singleton" },
     data: {
       heroImageId: await coverOf("vucut-gelistirme"),
-      heroTitle: "Atakum'da modern antrenman merkezi",
+      heroTitle: "Güçlü antrenman",
       heroSubtitle:
         "Fitness, reformer pilates, kişisel antrenman ve sporcu beslenmesi tek çatı altında. Hedefine göre planlanmış, düzenli takip edilen bir program.",
       heroStats: [
         { value: "7", label: "Branş" },
         { value: "1:1", label: "Kişisel antrenman" },
-        { value: "1.4K+", label: "Topluluk" },
       ] satisfies Prisma.InputJsonValue,
       aboutTitle: "Hedefe göre planlanan antrenman",
       aboutBody: [

@@ -67,3 +67,11 @@ Not: /blog ve /program-testi LCP (lab) 3.1–3.3s; LCP öğesi yer tutucu siluet
 - Müşteri isteği: kurucunun kendi profili + salonu anlatan kısım. `components/site/founder.tsx`, /hakkimizda'da açılışın hemen altında, ardından mevcut "Biz kimiz?".
 - Fotoğraf, unvan, sertifikalar, Instagram: unvanında "Kurucu" geçen eğitmen (`getFounder`). Metin + isteğe bağlı söz: panel Ayarlar → "Kurucu – Hakkımda" (`founderBody`, `founderQuote`; migration `20261225205657_founder_about`). Söz boşsa gösterilmez.
 - Taslak metin `deploy/atletik-icerik.sql` sonunda (yalnız boşsa yazar) — yayında bu dosya zaten çalıştırılıyor; gonder.sh `migrate deploy` ile kolonları ekler. Metin bilinen gerçeklerden; Gökhun Bey kendi yazısını panelden koyabilir.
+
+## YAYIN — demirezengym.com (2026-12-26)
+- Alan adı Metunic'te (26.12 alındı). DNS: `@` ve `www` A → 187.77.66.202; Google doğrulama TXT'si. Metunic'in varsayılan posta kayıtları (MX/SPF/DMARC/DKIM CNAME) olduğu gibi bırakıldı.
+- Sunucu: `/etc/nginx/sites-available/demirezengym.com` (repo dosyasıyla aynı), certbot webroot sertifikası. `.env` APP_URL=https://demirezengym.com (önceki .env yedeği `/root/demirezengym-env-onizleme.bak`).
+- Önizleme demirezen.abdulkadirelaldi.com artık 301 → demirezengym.com (`deploy/sunucu/nginx-onizleme.conf`).
+- Yayın öncesi DB yedeği `/opt/demirezengym/yedek/atletik-oncesi-20261226-0939.dump`; migration + `deploy/atletik-icerik.sql` uygulandı; `gonder.sh` ile dd88b6d yayında. /tasarim sayfaları kaldırıldı.
+- Google Search Console: alan adı mülkü (Kadir'in hesabı) doğrulandı, sitemap.xml gönderildi, ana sayfa için dizine ekleme istendi.
+- Açık: Google İşletme Profili (salon sahibi doğrular), Bing/Yandex, telefon/saat/fiyat, Gökhun Bey'in kendi "Hakkımda" metni.
